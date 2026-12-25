@@ -122,7 +122,7 @@ class _TenantCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${tenant.city} · ${tenant.plan} · '
-              '${tenant.halls}/${tenant.bookings}',
+              '${l10n.adminTenantCounts}: ${tenant.halls}/${tenant.bookings}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
             ),
             const SizedBox(height: 8),
