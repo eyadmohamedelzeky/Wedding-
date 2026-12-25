@@ -148,10 +148,49 @@ one, so the two products read as one product:
   `lib/presentation/widgets/stat_card.dart` hold these pieces; screens compose
   them instead of hand-rolling their own card styles.
 
+## Brand: icon, splash, intro, background
+
+The mark is an arch (a hall doorway) on a step, with a gold sparkle. It is drawn
+once and reused everywhere, so the launcher icon, the splash and the in-app mark
+are the same shape.
+
+* **Source of truth** - `assets/brand/*.svg`. The geometry lives in
+  `tool/generate_brand_assets.py`; run `python3 tool/generate_brand_assets.py`
+  after changing it (needs ImageMagick) to rewrite the SVGs and the PNGs.
+* **Launcher icons** - `dart run flutter_launcher_icons`. Generates the Android
+  legacy mipmaps, the adaptive icon (background gradient, foreground, and the
+  Android 13+ monochrome layer the system tints), the iOS `AppIcon` set at every
+  size, and the web favicon plus PWA icons and manifest.
+* **Native splash** - `dart run flutter_native_splash:create`. Brand violet
+  `#4C1D95` with the mark centred, including the Android 12+ splash API
+  (`android_12` block in `pubspec.yaml`), the iOS storyboard and the web splash.
+  A dark-mode variant uses `#2E1065`. The splash colour matches the intro's
+  gradient, so there is no white flash between them.
+  The web splash's mark size is set by a small CSS rule in `web/index.html`;
+  `flutter_native_splash:create` rewrites that block, so re-apply it if you
+  regenerate the splash.
+* **Intro** - `lib/presentation/widgets/brand_intro.dart`. The mark scales and
+  fades in over the brand gradient, holds, then fades out and hands off to the
+  app. 1.15s total, one `AnimationController`, no animation package. All four
+  timings are constants at the top of the class; change them there. The platform
+  reduce-motion setting skips the intro entirely.
+* **Mark in app** - `lib/presentation/widgets/brand_mark.dart` paints the same
+  geometry with a `CustomPainter`; the login screen shows it on the gradient
+  tile.
+* **Background** - `Brand.page` (`lib/core/brand.dart`) is `#F9F4EC`, a warm
+  ivory applied through the theme's `scaffoldBackgroundColor`, not per screen.
+  It replaced the old grey-lavender `#F6F5FB`: warm enough to feel considered
+  next to the violet, light enough that white cards still separate from it.
+  `Brand.pageSunken` (`#F3EBDD`) is the slightly deeper tone for surfaces that
+  sit on the page.
+
+A demo build can pin one intro frame for screenshots with `?intro=0.6`
+(0 to 1 of the timeline). Normal builds never read it.
+
 ## Tests
 
 ```bash
-flutter test        # 29 tests
+flutter test        # 32 tests
 ```
 
 * `test/api_client_test.dart` - bearer header, query building, API error codes
@@ -167,6 +206,8 @@ flutter test        # 29 tests
   (numbers, plan, staff read-only notice) and the admin list (approve vs
   suspend). Every screen is asserted against a mocked repository, so no screen
   can regress into a blank page without a test failing.
+* `test/brand_test.dart` - the intro hands off to the app when it finishes, a
+  pinned frame never hands off, and reduced motion skips it.
 * One test is there specifically for the catalogue card: it asserts the card
   renders its gradient header and initial, its price, its amenity chip and its
   "View hall" button, so the card cannot silently degrade into an empty white

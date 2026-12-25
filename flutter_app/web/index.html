@@ -99,6 +99,14 @@
       right: 0;
     }
 
+    /* Brand: show the mark larger than the generated default. Re-apply after
+       `dart run flutter_native_splash:create`, which rewrites this block. */
+    #splash img.center {
+      width: 176px;
+      height: auto;
+      max-width: 40vw;
+    }
+
     @media (prefers-color-scheme: dark) {
       body {
         background-color: #2E1065;

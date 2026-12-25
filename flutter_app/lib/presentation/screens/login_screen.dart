@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../core/brand.dart';
 import '../blocs/auth_cubit.dart';
+import '../widgets/brand_mark.dart';
 
 /// One login for all three surfaces: the API decides what the person can see
 /// from their memberships and the platform-admin flag.
@@ -52,8 +54,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.celebration_outlined,
-                            size: 48, color: theme.colorScheme.primary),
+                        Center(
+                          child: Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              gradient: Brand.gradient,
+                              borderRadius: BorderRadius.circular(21),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Brand.violetDeep.withValues(alpha: 0.28),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: const Center(child: BrandMark(size: 46)),
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           l10n.appTitle,
