@@ -142,6 +142,7 @@ class Hall {
     required this.descriptionAr,
     required this.amenities,
     required this.amenitiesAr,
+    this.status = 'published',
     this.business,
     this.packages = const [],
     this.services = const [],
@@ -159,6 +160,10 @@ class Hall {
   final String? descriptionAr;
   final List<String> amenities;
   final List<String> amenitiesAr;
+
+  /// 'published' or 'draft'. The public catalogue only ever returns published
+  /// halls; the tenant list returns both.
+  final String status;
   final HallBusiness? business;
   final List<HallPackage> packages;
   final List<HallService> services;
@@ -188,6 +193,7 @@ class Hall {
         descriptionAr: asStringOrNull(json['descriptionAr']),
         amenities: asStringList(json['amenities']),
         amenitiesAr: asStringList(json['amenitiesAr']),
+        status: asString(json['status'], 'published'),
         business: json['tenant'] == null ? null : HallBusiness.fromJson(asMap(json['tenant'])),
         packages: asMapList(json['packages']).map(HallPackage.fromJson).toList(),
         services: asMapList(json['services']).map(HallService.fromJson).toList(),
