@@ -1,0 +1,18 @@
+<%- include('../partials/head', { title: 'All bookings' }) %>
+<p class="muted"><a href="/admin">← Super admin</a></p>
+<h1>All bookings (<%= bookings.length %>)</h1>
+<table>
+  <tr><th>Business</th><th>Hall</th><th>Event date</th><th>Guests</th><th>Total</th><th>Status</th><th>Created</th></tr>
+  <% bookings.forEach(function(b){ %>
+    <tr>
+      <td><a href="/admin/tenants/<%= b.tenant.id %>"><%= b.tenant.name %></a></td>
+      <td><%= b.hall.name %><div class="muted"><%= b.hall.city %></div></td>
+      <td><%= new Date(b.eventDate).toISOString().slice(0,10) %></td>
+      <td><%= b.guestCount %></td>
+      <td><%= money(b.totalCents) %></td>
+      <td><span class="pill <%= b.status === 'confirmed' ? 'ok' : (b.status === 'cancelled' ? 'bad' : 'warn') %>"><%= b.status %></span></td>
+      <td class="muted"><%= new Date(b.createdAt).toISOString().slice(0,10) %></td>
+    </tr>
+  <% }) %>
+</table>
+<%- include('../partials/foot') %>

@@ -1,0 +1,48 @@
+<%- include('partials/head', { title: 'Browse wedding halls' }) %>
+<div class="between">
+  <div>
+    <h1>Wedding halls across every partner business</h1>
+    <p class="lede">One catalogue, many independent businesses. Each hall owner manages their own halls, packages, prices and bookings. Customers book any of them with one account.</p>
+  </div>
+  <a class="btn" href="/onboarding">List your business</a>
+</div>
+
+<form class="card" method="get" action="/">
+  <div class="grid">
+    <div><label>City</label><input name="city" value="<%= filters.city || '' %>" placeholder="Cairo" /></div>
+    <div><label>Minimum capacity</label><input name="minCapacity" type="number" min="1" value="<%= filters.minCapacity || '' %>" /></div>
+    <div><label>Free on date</label><input name="date" type="date" value="<%= filters.date ? filters.date.toISOString().slice(0,10) : '' %>" /></div>
+    <div><label>Search</label><input name="q" value="<%= filters.q || '' %>" placeholder="garden, Nile view..." /></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button type="submit">Search</button><a class="btn btn-ghost" href="/">Reset</a></div>
+</form>
+
+<h2><%= result.total %> hall(s) available</h2>
+<% if (result.items.length === 0) { %>
+  <p class="muted">Nothing matches those filters. Only approved businesses with a live subscription and a public listing plan appear here.</p>
+<% } %>
+<div class="grid">
+<% result.items.forEach(function(hall) { %>
+  <div class="card">
+    <h3><%= hall.name %></h3>
+    <div class="muted"><%= hall.tenant.name %> · <%= hall.city %></div>
+    <p class="muted">Up to <%= hall.capacity %> guests</p>
+    <p><strong><%= money(hall.basePriceCents) %></strong> <span class="muted">base price</span></p>
+    <% if (hall.offers.length) { %><span class="pill ok"><%= hall.offers[0].discountPercent %>% offer live</span><% } %>
+    <div style="margin-top:10px"><a class="btn btn-sm" href="/halls/<%= hall.id %>">View &amp; book</a></div>
+  </div>
+<% }) %>
+</div>
+
+<h2 id="plans">Subscription plans</h2>
+<div class="grid">
+<% plans.forEach(function(plan) { %>
+  <div class="card">
+    <h3><%= plan.name %></h3>
+    <p><strong><%= money(plan.monthlyPriceCents) %></strong> / month<br /><strong><%= money(plan.annualPriceCents) %></strong> / year</p>
+    <p class="muted">Up to <%= plan.maxHalls %> hall(s) · <%= plan.maxEmployees %> employee(s)<%= plan.trialDays ? ' · ' + plan.trialDays + '-day trial' : '' %></p>
+    <div class="row"><% JSON.parse(plan.features).forEach(function(f){ %><span class="pill"><%= f %></span><% }) %></div>
+  </div>
+<% }) %>
+</div>
+<%- include('partials/foot') %>

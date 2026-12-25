@@ -1,0 +1,75 @@
+<%- include('../partials/head', { title: 'Super admin' }) %>
+<div class="between">
+  <div>
+    <h1>Platform overview</h1>
+    <p class="lede">Every tenant, every hall, every booking on the platform.</p>
+  </div>
+  <nav><a href="/admin/halls">All halls</a><a href="/admin/bookings">All bookings</a><a href="/admin/plans">Plans</a></nav>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="muted">Tenants</div><div class="stat"><%= analytics.tenants.total %></div>
+    <div class="muted"><%= analytics.tenants.byStatus.approved %> approved · <%= analytics.tenants.byStatus.pending %> pending · <%= analytics.tenants.byStatus.suspended %> suspended</div></div>
+  <div class="card"><div class="muted">Halls</div><div class="stat"><%= analytics.halls.total %></div></div>
+  <div class="card"><div class="muted">Bookings</div><div class="stat"><%= analytics.bookings.total %></div>
+    <div class="muted"><%= analytics.bookings.confirmed %> confirmed · <%= analytics.bookings.pending %> pending</div></div>
+  <div class="card"><div class="muted">GMV (confirmed)</div><div class="stat"><%= money(analytics.bookings.gmvCents) %></div></div>
+  <div class="card"><div class="muted">Platform commission</div><div class="stat"><%= money(analytics.bookings.commissionCents) %></div></div>
+</div>
+
+<h2>Plans</h2>
+<table>
+  <tr><th>Plan</th><th>Subscribers</th><th>MRR</th></tr>
+  <% analytics.plans.forEach(function(p){ %>
+    <tr><td><%= p.name %> <span class="muted">(<%= p.code %>)</span></td><td><%= p.subscribers %></td><td><%= money(p.mrrCents) %></td></tr>
+  <% }) %>
+</table>
+
+<h2>Tenants</h2>
+<table>
+  <tr><th>Business</th><th>Status</th><th>Plan</th><th>Halls</th><th>Bookings</th><th>Commission</th><th>Actions</th></tr>
+  <% tenants.forEach(function(t){ %>
+    <% var sub = t.subscriptions.slice().sort(function(a,b){ return new Date(b.currentPeriodEnd) - new Date(a.currentPeriodEnd); })[0]; %>
+    <tr>
+      <td><a href="/admin/tenants/<%= t.id %>"><%= t.name %></a><div class="muted"><%= t.slug %> · <%= t.contactEmail %></div></td>
+      <td><span class="pill <%= t.status === 'approved' ? 'ok' : (t.status === 'suspended' || t.status === 'rejected' ? 'bad' : 'warn') %>"><%= t.status %></span></td>
+      <td><%= sub ? sub.plan.name : 'none' %><div class="muted"><%= sub ? sub.status + ' until ' + new Date(sub.currentPeriodEnd).toISOString().slice(0,10) : '' %></div></td>
+      <td><%= t._count.halls %></td>
+      <td><%= t._count.bookings %></td>
+      <td><%= Math.round(t.commissionRate * 100) %>%</td>
+      <td>
+        <div class="row">
+        <% if (t.status !== 'approved') { %>
+          <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/approve"><button class="btn-sm" type="submit">Approve</button></form>
+        <% } %>
+        <% if (t.status === 'approved') { %>
+          <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/suspend"><button class="btn-ghost btn-sm" type="submit">Suspend</button></form>
+        <% } %>
+        <% if (t.status === 'pending') { %>
+          <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/reject"><button class="btn-ghost btn-sm" type="submit">Reject</button></form>
+        <% } %>
+        </div>
+        <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/commission">
+          <div class="row" style="margin-top:6px">
+            <input name="commissionRate" style="width:70px" value="<%= t.commissionRate %>" />
+            <button class="btn-ghost btn-sm" type="submit">Set fee</button>
+          </div>
+        </form>
+        <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/subscription">
+          <div class="row" style="margin-top:6px">
+            <select name="planCode" style="width:120px">
+              <option value="free_trial">free_trial</option>
+              <option value="basic">basic</option>
+              <option value="professional">professional</option>
+              <option value="enterprise">enterprise</option>
+            </select>
+            <select name="period" style="width:95px"><option value="monthly">monthly</option><option value="annual">annual</option></select>
+            <select name="status" style="width:95px"><option value="active">active</option><option value="expired">expired</option></select>
+            <button class="btn-ghost btn-sm" type="submit">Apply</button>
+          </div>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+<%- include('../partials/foot') %>

@@ -1,0 +1,48 @@
+<%- include('../partials/head', { title: 'Dashboard' }) %>
+<h1><%= ctx.tenant.name %></h1>
+<p class="lede">Everything here is scoped to this business. Nothing from another tenant is reachable.</p>
+<%- include('../partials/dash-nav', { ctx: ctx }) %>
+
+<div class="grid">
+  <div class="card"><div class="muted">Halls</div><div class="stat"><%= counts.halls %></div><div class="muted">limit <%= ctx.entitlements.maxHalls %></div></div>
+  <div class="card"><div class="muted">Customers</div><div class="stat"><%= counts.customers %></div></div>
+  <div class="card"><div class="muted">Team</div><div class="stat"><%= counts.members %></div><div class="muted">limit <%= ctx.entitlements.maxEmployees %></div></div>
+  <div class="card"><div class="muted">Confirmed GMV</div><div class="stat"><%= money(gmvCents) %></div><div class="muted">commission <%= Math.round(ctx.tenant.commissionRate * 100) %>%</div></div>
+</div>
+
+<% if (ctx.tenant.status !== 'approved') { %>
+  <div class="flash err" style="margin-top:16px">This business is <strong><%= ctx.tenant.status %></strong>: it cannot appear publicly or take online bookings until a platform admin approves it.</div>
+<% } %>
+<% if (!ctx.entitlements.isLive) { %>
+  <div class="flash err">Your subscription is not active, so plan features are locked. Ask the platform admin to renew it.</div>
+<% } %>
+
+<h2>Latest bookings</h2>
+<% if (bookings.length === 0) { %><p class="muted">No bookings yet.</p><% } else { %>
+<table>
+  <tr><th>Hall</th><th>Customer</th><th>Event date</th><th>Total</th><th>Status</th></tr>
+  <% bookings.forEach(function(b){ %>
+    <tr>
+      <td><%= b.hall.name %></td>
+      <td><%= b.customer.name %><div class="muted"><%= b.customer.email %></div></td>
+      <td><%= new Date(b.eventDate).toISOString().slice(0,10) %></td>
+      <td><%= money(b.totalCents) %></td>
+      <td><span class="pill <%= b.status === 'confirmed' ? 'ok' : (b.status === 'cancelled' ? 'bad' : 'warn') %>"><%= b.status %></span></td>
+    </tr>
+  <% }) %>
+</table>
+<% } %>
+
+<h2>Your halls</h2>
+<div class="grid">
+  <% halls.forEach(function(h){ %>
+    <div class="card">
+      <h3><%= h.name %></h3>
+      <div class="muted"><%= h.city %> · <%= h.capacity %> guests</div>
+      <p><%= money(h.basePriceCents) %></p>
+      <span class="pill <%= h.status === 'published' ? 'ok' : 'warn' %>"><%= h.status %></span>
+    </div>
+  <% }) %>
+  <% if (halls.length === 0) { %><p class="muted">No halls yet.</p><% } %>
+</div>
+<%- include('../partials/foot') %>

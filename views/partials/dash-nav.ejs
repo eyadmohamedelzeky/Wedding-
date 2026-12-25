@@ -1,0 +1,20 @@
+<div class="card" style="margin-bottom:18px">
+  <div class="between">
+    <div>
+      <strong><%= ctx.tenant.name %></strong>
+      <span class="pill <%= ctx.tenant.status === 'approved' ? 'ok' : 'warn' %>"><%= ctx.tenant.status %></span>
+      <span class="pill"><%= ctx.entitlements.planName %></span>
+      <span class="pill <%= ctx.entitlements.isLive ? 'ok' : 'bad' %>"><%= ctx.entitlements.subscriptionStatus %></span>
+    </div>
+    <div class="muted">Your role: <strong><%= ctx.role %></strong></div>
+  </div>
+  <nav style="margin-top:12px">
+    <a href="/dashboard?tenant=<%= ctx.tenant.id %>">Overview</a>
+    <% if (ctx.perms.includes('hall:read')) { %><a href="/dashboard/halls?tenant=<%= ctx.tenant.id %>">Halls</a><% } %>
+    <% if (ctx.perms.includes('booking:read')) { %><a href="/dashboard/bookings?tenant=<%= ctx.tenant.id %>">Bookings</a><% } %>
+    <% if (ctx.perms.includes('customer:read')) { %><a href="/dashboard/customers?tenant=<%= ctx.tenant.id %>">Customers</a><% } %>
+    <% if (ctx.perms.includes('tenant:read')) { %><a href="/dashboard/employees?tenant=<%= ctx.tenant.id %>">Employees</a><% } %>
+    <% if (ctx.perms.includes('analytics:read')) { %><a href="/dashboard/analytics?tenant=<%= ctx.tenant.id %>">Analytics</a><% } %>
+    <% if (ctx.perms.includes('tenant:read')) { %><a href="/dashboard/settings?tenant=<%= ctx.tenant.id %>">Settings</a><% } %>
+  </nav>
+</div>

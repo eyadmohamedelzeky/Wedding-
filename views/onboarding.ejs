@@ -1,0 +1,14 @@
+<%- include('partials/head', { title: 'List your business' }) %>
+<h1>List your wedding hall business</h1>
+<p class="lede">You get your own tenant, dashboard and 14-day trial. A platform admin approves the business before it goes public.</p>
+<% if (typeof error !== 'undefined' && error) { %><div class="flash err"><%= error %></div><% } %>
+<form class="card" method="post" action="/onboarding" style="max-width:520px">
+  <label>Business name</label><input name="businessName" required />
+  <label>Your name</label><input name="contactName" required />
+  <label>Email</label><input name="email" type="email" required />
+  <label>Password (8+ characters)</label><input name="password" type="password" minlength="8" required />
+  <label>Phone</label><input name="phone" />
+  <label>City</label><input name="city" />
+  <div style="margin-top:14px"><button type="submit">Submit business</button></div>
+</form>
+<%- include('partials/foot') %>

@@ -1,0 +1,77 @@
+<%- include('partials/head', { title: hall.name }) %>
+<p class="muted"><a href="/">← All halls</a></p>
+<div class="between">
+  <div>
+    <h1><%= hall.name %></h1>
+    <p class="lede"><%= hall.tenant.name %> · <%= hall.city %><%= hall.description ? ' — ' + hall.description : '' %></p>
+  </div>
+  <div class="card"><div class="stat"><%= money(hall.basePriceCents) %></div><div class="muted">base price per event</div></div>
+</div>
+
+<div class="row">
+  <span class="pill">Capacity <%= hall.capacity %></span>
+  <% hall.amenities.forEach(function(a){ %><span class="pill"><%= a %></span><% }) %>
+</div>
+
+<% if (hall.offers.length) { %>
+  <h2>Live offers</h2>
+  <% hall.offers.forEach(function(o){ %>
+    <div class="card" style="margin-bottom:10px">
+      <strong><%= o.title %></strong> — <%= o.discountPercent %>% off
+      <div class="muted">Until <%= new Date(o.endsAt).toISOString().slice(0,10) %></div>
+    </div>
+  <% }) %>
+<% } %>
+
+<% if (hall.packages.length) { %>
+  <h2>Packages</h2>
+  <div class="grid">
+  <% hall.packages.forEach(function(p){ %>
+    <div class="card">
+      <h3><%= p.name %></h3>
+      <p><strong><%= money(p.priceCents) %></strong><%= p.guestCapacity ? ' · up to ' + p.guestCapacity + ' guests' : '' %></p>
+      <% if (p.inclusions.length) { %><div class="row"><% p.inclusions.forEach(function(i){ %><span class="pill"><%= i %></span><% }) %></div><% } %>
+    </div>
+  <% }) %>
+  </div>
+<% } %>
+
+<% if (hall.services.length) { %>
+  <h2>Services</h2>
+  <table>
+    <tr><th>Service</th><th>Unit</th><th>Price</th></tr>
+    <% hall.services.forEach(function(s){ %>
+      <tr><td><%= s.name %></td><td><%= s.unit.replace('_',' ') %></td><td><%= money(s.priceCents) %></td></tr>
+    <% }) %>
+  </table>
+<% } %>
+
+<h2>Request this hall</h2>
+<% if (typeof error !== 'undefined' && error) { %><div class="flash err"><%= error %></div><% } %>
+<% if (!user) { %>
+  <div class="card">
+    <p>You need an account to book. One account works across every business on the platform.</p>
+    <div class="row"><a class="btn" href="/login?next=/halls/<%= hall.id %>">Log in</a><a class="btn btn-ghost" href="/register?next=/halls/<%= hall.id %>">Create an account</a></div>
+  </div>
+<% } else { %>
+  <form class="card" method="post" action="/halls/<%= hall.id %>/book">
+    <div class="grid">
+      <div><label>Event date</label><input type="date" name="eventDate" required min="<%= todayIso %>" /></div>
+      <div><label>Guests</label><input type="number" name="guestCount" min="1" max="<%= hall.capacity %>" required value="100" /></div>
+      <div>
+        <label>Package (optional)</label>
+        <select name="packageId">
+          <option value="">Base hall price</option>
+          <% hall.packages.forEach(function(p){ %><option value="<%= p.id %>"><%= p.name %> — <%= money(p.priceCents) %></option><% }) %>
+        </select>
+      </div>
+      <div><label>Your name</label><input name="customerName" value="<%= user.name %>" /></div>
+      <div><label>Email</label><input name="customerEmail" type="email" value="<%= user.email %>" /></div>
+      <div><label>Phone</label><input name="customerPhone" placeholder="+20..." /></div>
+    </div>
+    <label>Notes</label>
+    <textarea name="notes" rows="2" placeholder="Timing, catering, decoration..."></textarea>
+    <div style="margin-top:12px"><button type="submit">Send booking request</button></div>
+  </form>
+<% } %>
+<%- include('partials/foot') %>

@@ -1,0 +1,16 @@
+<%- include('../partials/head', { title: 'Choose business' }) %>
+<h1>Your businesses</h1>
+<p class="lede">Pick which tenant you want to manage. Roles are per business.</p>
+<% if (memberships.length === 0) { %>
+  <div class="card"><p>You are not a member of any business yet.</p><a class="btn" href="/onboarding">Register a business</a></div>
+<% } %>
+<div class="grid">
+  <% memberships.forEach(function(m){ %>
+    <div class="card">
+      <h3><%= m.tenant.name %></h3>
+      <div class="muted"><%= m.role %> · <%= m.tenant.status %></div>
+      <div style="margin-top:10px"><a class="btn btn-sm" href="/dashboard?tenant=<%= m.tenantId %>">Open dashboard</a></div>
+    </div>
+  <% }) %>
+</div>
+<%- include('../partials/foot') %>

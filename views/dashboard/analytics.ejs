@@ -1,0 +1,16 @@
+<%- include('../partials/head', { title: 'Analytics' }) %>
+<h1>Analytics</h1>
+<%- include('../partials/dash-nav', { ctx: ctx }) %>
+<div class="grid">
+  <div class="card"><div class="muted">Halls</div><div class="stat"><%= halls %></div></div>
+  <div class="card"><div class="muted">Customers</div><div class="stat"><%= customers %></div></div>
+  <div class="card"><div class="muted">Confirmed GMV</div><div class="stat"><%= money(gmvCents) %></div></div>
+  <div class="card"><div class="muted">Commission due</div><div class="stat"><%= money(Math.round(gmvCents * ctx.tenant.commissionRate)) %></div></div>
+</div>
+<h2>Bookings by status</h2>
+<table>
+  <tr><th>Status</th><th>Count</th></tr>
+  <% byStatus.forEach(function(row){ %><tr><td><%= row.status %></td><td><%= row.count %></td></tr><% }) %>
+</table>
+<% if (byStatus.length === 0) { %><p class="muted">No bookings yet.</p><% } %>
+<%- include('../partials/foot') %>

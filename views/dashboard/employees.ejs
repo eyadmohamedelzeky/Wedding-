@@ -1,0 +1,49 @@
+<%- include('../partials/head', { title: 'Employees' }) %>
+<h1>Team</h1>
+<%- include('../partials/dash-nav', { ctx: ctx }) %>
+<p class="lede">Roles are per business: an owner here can be staff somewhere else.</p>
+
+<% if (ctx.perms.includes('tenant:manage_members')) { %>
+<form class="card" method="post" action="/dashboard/employees/invite">
+  <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+  <h3>Invite an employee</h3>
+  <div class="grid">
+    <div><label>Email</label><input name="email" type="email" required /></div>
+    <div><label>Role</label>
+      <select name="role"><option value="tenant_staff">Staff</option><option value="tenant_manager">Manager</option></select>
+    </div>
+  </div>
+  <div style="margin-top:12px"><button type="submit">Create invite</button></div>
+</form>
+<% } %>
+
+<h2>Members</h2>
+<table>
+  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
+  <% members.forEach(function(m){ %>
+    <tr>
+      <td><%= m.user.name %></td>
+      <td><%= m.user.email %></td>
+      <td><%= m.role %></td>
+      <td><%= m.status %></td>
+      <td>
+        <% if (ctx.perms.includes('tenant:manage_members') && m.role !== 'tenant_owner') { %>
+        <form class="inline" method="post" action="/dashboard/employees/<%= m.id %>/remove">
+          <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+          <button class="btn-ghost btn-sm" type="submit">Remove</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+
+<h2>Pending invites</h2>
+<table>
+  <tr><th>Email</th><th>Role</th><th>Expires</th></tr>
+  <% invites.forEach(function(i){ %>
+    <tr><td><%= i.email %></td><td><%= i.role %></td><td class="muted"><%= new Date(i.expiresAt).toISOString().slice(0,10) %></td></tr>
+  <% }) %>
+</table>
+<% if (invites.length === 0) { %><p class="muted">No pending invites.</p><% } %>
+<%- include('../partials/foot') %>

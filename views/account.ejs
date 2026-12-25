@@ -1,0 +1,21 @@
+<%- include('partials/head', { title: 'My bookings' }) %>
+<h1>My bookings</h1>
+<p class="lede">Every booking you made, across every business you booked with.</p>
+<% if (bookings.length === 0) { %>
+  <p class="muted">No bookings yet. <a href="/">Browse halls</a>.</p>
+<% } else { %>
+<table>
+  <tr><th>Hall</th><th>Business</th><th>Date</th><th>Guests</th><th>Total</th><th>Status</th></tr>
+  <% bookings.forEach(function(b){ %>
+    <tr>
+      <td><%= b.hall.name %><div class="muted"><%= b.hall.city %></div></td>
+      <td><%= b.tenant.name %></td>
+      <td><%= new Date(b.eventDate).toISOString().slice(0,10) %></td>
+      <td><%= b.guestCount %></td>
+      <td><%= money(b.totalCents) %></td>
+      <td><span class="pill <%= b.status === 'confirmed' ? 'ok' : (b.status === 'cancelled' ? 'bad' : 'warn') %>"><%= b.status %></span></td>
+    </tr>
+  <% }) %>
+</table>
+<% } %>
+<%- include('partials/foot') %>

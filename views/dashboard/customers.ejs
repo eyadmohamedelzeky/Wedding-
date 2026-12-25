@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title: 'Customers' }) %>
+<h1>Customers</h1>
+<%- include('../partials/dash-nav', { ctx: ctx }) %>
+<p class="lede">Your own customer list. The same person booking another business is a separate record there.</p>
+
+<% if (ctx.perms.includes('customer:write')) { %>
+<form class="card" method="post" action="/dashboard/customers">
+  <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+  <div class="grid">
+    <div><label>Name</label><input name="name" required /></div>
+    <div><label>Email</label><input name="email" type="email" required /></div>
+    <div><label>Phone</label><input name="phone" /></div>
+    <div><label>Notes</label><input name="notes" /></div>
+  </div>
+  <div style="margin-top:12px"><button type="submit">Add customer</button></div>
+</form>
+<% } %>
+
+<h2><%= customers.length %> customer(s)</h2>
+<table>
+  <tr><th>Name</th><th>Email</th><th>Phone</th><th>Added</th></tr>
+  <% customers.forEach(function(c){ %>
+    <tr><td><%= c.name %></td><td><%= c.email %></td><td><%= c.phone || '—' %></td><td class="muted"><%= new Date(c.createdAt).toISOString().slice(0,10) %></td></tr>
+  <% }) %>
+</table>
+<%- include('../partials/foot') %>

@@ -1,0 +1,33 @@
+<%- include('../partials/head', { title: 'Settings' }) %>
+<h1>Settings</h1>
+<%- include('../partials/dash-nav', { ctx: ctx }) %>
+
+<% if (!canEdit) { %><div class="flash err">Your role can view settings but not change them.</div><% } %>
+
+<form class="card" method="post" action="/dashboard/settings">
+  <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+  <h3>Branding</h3>
+  <% if (!canBrand) { %><p class="muted">Custom branding needs the <strong>custom_branding</strong> feature (Professional and up). Saving this will be refused.</p><% } %>
+  <div class="grid">
+    <div><label>Tagline</label><input name="tagline" value="<%= branding.tagline || '' %>" <%= canEdit ? '' : 'disabled' %> /></div>
+    <div><label>Primary color</label><input name="primaryColor" value="<%= branding.primaryColor || '#7c3aed' %>" <%= canEdit ? '' : 'disabled' %> /></div>
+  </div>
+  <h3 style="margin-top:18px">Preferences</h3>
+  <div class="grid">
+    <div><label>Currency</label><input name="currency" value="<%= settings.currency || currency %>" <%= canEdit ? '' : 'disabled' %> /></div>
+    <div><label>Cancellation policy</label><input name="cancellationPolicy" value="<%= settings.cancellationPolicy || '' %>" <%= canEdit ? '' : 'disabled' %> /></div>
+  </div>
+  <% if (canEdit) { %><div style="margin-top:14px"><button type="submit">Save settings</button></div><% } %>
+</form>
+
+<h2>Business profile</h2>
+<table>
+  <tr><th>Name</th><td><%= ctx.tenant.name %></td></tr>
+  <tr><th>Slug</th><td><%= ctx.tenant.slug %></td></tr>
+  <tr><th>Status</th><td><%= ctx.tenant.status %></td></tr>
+  <tr><th>Contact</th><td><%= ctx.tenant.contactEmail %></td></tr>
+  <tr><th>Plan</th><td><%= ctx.entitlements.planName %> (<%= ctx.entitlements.subscriptionStatus %>)</td></tr>
+  <tr><th>Renews</th><td><%= ctx.entitlements.currentPeriodEnd ? new Date(ctx.entitlements.currentPeriodEnd).toISOString().slice(0,10) : '—' %></td></tr>
+  <tr><th>Features</th><td><% ctx.entitlements.features.forEach(function(f){ %><span class="pill"><%= f %></span> <% }) %></td></tr>
+</table>
+<%- include('../partials/foot') %>

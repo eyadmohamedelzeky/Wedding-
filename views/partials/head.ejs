@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title><%= typeof title !== 'undefined' && title ? title + ' · Wedding Hall SaaS' : 'Wedding Hall SaaS' %></title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#252a34;--text:#e6e8ee;--muted:#9aa3b2;--accent:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line);background:#12141a;position:sticky;top:0;z-index:5}
+.brand{font-weight:700;color:var(--text);letter-spacing:.2px}
+nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+main{max-width:1080px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+p.lede{color:var(--muted);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea,button{font:inherit}
+input,select,textarea{background:#0e1116;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;width:100%}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+button,.btn{background:var(--accent);color:#12091f;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;display:inline-block}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn-sm{padding:4px 10px;font-size:13px}
+.flash{border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.flash.ok{background:#0d2a20;border:1px solid #1c5b45;color:#8ff0c6}
+.flash.err{background:#2c1214;border:1px solid #6b2327;color:#ffb4b4}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:#8ff0c6;border-color:#1c5b45}
+.pill.warn{color:#fcd34d;border-color:#5c4a12}
+.pill.bad{color:#ffb4b4;border-color:#6b2327}
+.muted{color:var(--muted);font-size:13px}
+.stat{font-size:22px;font-weight:700}
+form.inline{display:inline}
+footer{max-width:1080px;margin:40px auto;padding:0 24px 40px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Wedding Hall SaaS</a>
+  <nav>
+    <a href="/">Browse halls</a>
+    <a href="/#plans">Plans</a>
+    <% if (user) { %>
+      <% if (user.isPlatformAdmin) { %><a href="/admin">Super admin</a><% } %>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/account">My bookings</a>
+      <form class="inline" method="post" action="/logout"><button class="btn-ghost btn-sm" type="submit">Log out</button></form>
+    <% } else { %>
+      <a href="/login">Log in</a>
+      <a href="/register">Sign up</a>
+      <a href="/onboarding">List your business</a>
+    <% } %>
+  </nav>
+</header>
+<main>
+<% if (typeof ok !== 'undefined' && ok) { %><div class="flash ok"><%= ok %></div><% } %>
+<% if (typeof err !== 'undefined' && err) { %><div class="flash err"><%= err %></div><% } %>

@@ -1,0 +1,32 @@
+<%- include('../partials/head', { title: 'Bookings' }) %>
+<h1>Bookings</h1>
+<%- include('../partials/dash-nav', { ctx: ctx }) %>
+<table>
+  <tr><th>Hall</th><th>Customer</th><th>Event date</th><th>Guests</th><th>Total</th><th>Source</th><th>Status</th><th></th></tr>
+  <% bookings.forEach(function(b){ %>
+    <tr>
+      <td><%= b.hall.name %></td>
+      <td><%= b.customer.name %><div class="muted"><%= b.customer.email %></div></td>
+      <td><%= new Date(b.eventDate).toISOString().slice(0,10) %></td>
+      <td><%= b.guestCount %></td>
+      <td><%= money(b.totalCents) %></td>
+      <td class="muted"><%= b.source %></td>
+      <td><span class="pill <%= b.status === 'confirmed' ? 'ok' : (b.status === 'cancelled' ? 'bad' : 'warn') %>"><%= b.status %></span></td>
+      <td>
+        <% if (ctx.perms.includes('booking:update')) { %>
+        <form class="inline" method="post" action="/dashboard/bookings/<%= b.id %>/status">
+          <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+          <select name="status" style="width:110px">
+            <% ['pending','confirmed','cancelled','completed'].forEach(function(s){ %>
+              <option value="<%= s %>" <%= b.status === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+          <button class="btn-ghost btn-sm" type="submit">Save</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+<% if (bookings.length === 0) { %><p class="muted">No bookings yet.</p><% } %>
+<%- include('../partials/foot') %>

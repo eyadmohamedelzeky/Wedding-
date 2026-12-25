@@ -1,0 +1,13 @@
+<%- include('partials/head', { title: 'Awaiting approval' }) %>
+<h1>Almost there</h1>
+<% if (tenant) { %>
+  <div class="card" style="max-width:560px">
+    <p><strong><%= tenant.name %></strong> is registered and waiting for platform approval.</p>
+    <p class="muted">Status: <span class="pill warn"><%= tenant.status %></span></p>
+    <p class="muted">While you wait you can still prepare halls in your dashboard — they just won't appear publicly until the business is approved.</p>
+    <a class="btn" href="/dashboard?tenant=<%= tenant.id %>">Open my dashboard</a>
+  </div>
+<% } else { %>
+  <p class="muted">No business selected. <a href="/onboarding">Register one</a>.</p>
+<% } %>
+<%- include('partials/foot') %>

@@ -1,0 +1,19 @@
+<%- include('../partials/head', { title: 'Plans' }) %>
+<p class="muted"><a href="/admin">← Super admin</a></p>
+<h1>Subscription plans</h1>
+<p class="lede">Feature keys are what the API gates on: public_listing, online_booking, offers, analytics, custom_branding, multi_hall, staff_accounts, api_access.</p>
+<table>
+  <tr><th>Plan</th><th>Monthly</th><th>Annual</th><th>Halls</th><th>Employees</th><th>Trial</th><th>Features</th></tr>
+  <% plans.forEach(function(p){ %>
+    <tr>
+      <td><strong><%= p.name %></strong><div class="muted"><%= p.code %></div></td>
+      <td><%= money(p.monthlyPriceCents) %></td>
+      <td><%= money(p.annualPriceCents) %></td>
+      <td><%= p.maxHalls %></td>
+      <td><%= p.maxEmployees %></td>
+      <td><%= p.trialDays %> days</td>
+      <td><% p.features.forEach(function(f){ %><span class="pill"><%= f %></span> <% }) %></td>
+    </tr>
+  <% }) %>
+</table>
+<%- include('../partials/foot') %>

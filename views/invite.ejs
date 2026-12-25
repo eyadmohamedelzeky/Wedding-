@@ -1,0 +1,10 @@
+<%- include('partials/head', { title: 'Join team' }) %>
+<h1>Join <%= invite.tenant.name %></h1>
+<p class="lede">You were invited as <strong><%= invite.role.replace('tenant_','') %></strong> (<%= invite.email %>).</p>
+<% if (typeof error !== 'undefined' && error) { %><div class="flash err"><%= error %></div><% } %>
+<form class="card" method="post" action="/invite/<%= invite.token %>" style="max-width:420px">
+  <label>Your name</label><input name="name" />
+  <label>Choose a password (8+ characters)</label><input name="password" type="password" minlength="8" required />
+  <div style="margin-top:14px"><button type="submit">Accept invite</button></div>
+</form>
+<%- include('partials/foot') %>

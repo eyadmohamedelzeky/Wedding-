@@ -1,0 +1,41 @@
+<%- include('../partials/head', { title: tenant.name }) %>
+<p class="muted"><a href="/admin">← All tenants</a></p>
+<div class="between">
+  <div>
+    <h1><%= tenant.name %></h1>
+    <p class="lede"><%= tenant.slug %> · <%= tenant.contactEmail %> · <%= tenant.city || 'no city' %></p>
+  </div>
+  <span class="pill <%= tenant.status === 'approved' ? 'ok' : 'warn' %>"><%= tenant.status %></span>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="muted">Halls</div><div class="stat"><%= tenant._count.halls %></div></div>
+  <div class="card"><div class="muted">Bookings</div><div class="stat"><%= tenant._count.bookings %></div></div>
+  <div class="card"><div class="muted">Customers</div><div class="stat"><%= tenant._count.customers %></div></div>
+  <div class="card"><div class="muted">Commission</div><div class="stat"><%= Math.round(tenant.commissionRate * 100) %>%</div></div>
+</div>
+
+<h2>Subscription</h2>
+<table>
+  <tr><th>Plan</th><th>Period</th><th>Status</th><th>Renews / ends</th></tr>
+  <% tenant.subscriptions.forEach(function(s){ %>
+    <tr><td><%= s.plan.name %></td><td><%= s.period %></td><td><%= s.status %></td><td><%= new Date(s.currentPeriodEnd).toISOString().slice(0,10) %></td></tr>
+  <% }) %>
+</table>
+
+<h2>Team</h2>
+<table>
+  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
+  <% tenant.memberships.forEach(function(m){ %>
+    <tr><td><%= m.user.name %></td><td><%= m.user.email %></td><td><%= m.role %></td><td><%= m.status %></td></tr>
+  <% }) %>
+</table>
+
+<h2>Halls</h2>
+<table>
+  <tr><th>Hall</th><th>City</th><th>Capacity</th><th>Price</th><th>Status</th></tr>
+  <% tenant.halls.forEach(function(h){ %>
+    <tr><td><%= h.name %></td><td><%= h.city %></td><td><%= h.capacity %></td><td><%= money(h.basePriceCents) %></td><td><%= h.status %></td></tr>
+  <% }) %>
+</table>
+<%- include('../partials/foot') %>
