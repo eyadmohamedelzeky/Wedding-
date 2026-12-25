@@ -1,0 +1,296 @@
+// Wedding Hall SaaS - multi-tenant schema.
+//
+// Isolation model: shared schema + tenant_id column on every tenant-owned table.
+// Every tenant-owned relation is indexed with tenant_id as the leading column so
+// that scoped queries stay on the index. Switching to database-per-tenant later
+// means moving the tenant-owned models into a per-tenant schema/database and
+// keeping Plan/User global - see README "Future: database-per-tenant".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Global (platform-level) subscription plan. Not tenant-owned.
+model Plan {
+  id                String   @id @default(cuid())
+  code              String   @unique // free_trial | basic | professional | enterprise
+  name              String
+  monthlyPriceCents Int
+  annualPriceCents  Int
+  trialDays         Int      @default(0)
+  /// JSON array of feature keys, e.g. ["public_listing","online_booking","offers"]
+  features          String   @default("[]")
+  maxHalls          Int      @default(1)
+  maxEmployees      Int      @default(1)
+  isPublic          Boolean  @default(true)
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now())
+
+  subscriptions Subscription[]
+}
+
+/// Platform user account. Tenant roles live on Membership, so one person can hold
+/// different roles in different tenants (and be a customer everywhere).
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  name            String
+  phone           String?
+  isPlatformAdmin Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  memberships Membership[]
+  bookings    Booking[]
+  customers   Customer[]
+}
+
+/// A wedding hall business. Tenant-owned row where the tenant IS the row.
+model Tenant {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  /// pending | approved | suspended | rejected
+  status         String    @default("pending")
+  contactEmail   String
+  contactPhone   String?
+  city           String?
+  /// JSON { primaryColor, logoUrl, tagline }
+  branding       String    @default("{}")
+  /// JSON { currency, locale, timezone, bookingLeadDays, cancellationPolicy }
+  settings       String    @default("{}")
+  commissionRate Float     @default(0.05)
+  approvedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  halls         Hall[]
+  memberships   Membership[]
+  invites       EmployeeInvite[]
+  customers     Customer[]
+  bookings      Booking[]
+  packages      Package[]
+  services      Service[]
+  offers        Offer[]
+  subscriptions Subscription[]
+  auditLogs     AuditLog[]
+
+  @@index([status])
+}
+
+model Subscription {
+  id                 String    @id @default(cuid())
+  tenantId           String
+  planId             String
+  /// monthly | annual
+  period             String    @default("monthly")
+  /// trialing | active | past_due | expired | canceled
+  status             String    @default("trialing")
+  currentPeriodStart DateTime  @default(now())
+  currentPeriodEnd   DateTime
+  trialEndsAt        DateTime?
+  cancelAtPeriodEnd  Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  @@index([tenantId, status])
+  @@index([tenantId, currentPeriodEnd])
+}
+
+model Hall {
+  id             String   @id @default(cuid())
+  tenantId       String
+  name           String
+  slug           String
+  description    String   @default("")
+  city           String
+  address        String   @default("")
+  capacity       Int
+  basePriceCents Int
+  /// draft | published | hidden
+  status         String   @default("draft")
+  /// JSON array of amenity strings
+  amenities      String   @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  packages Package[]
+  services Service[]
+  offers   Offer[]
+  bookings Booking[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+  @@index([status, city, capacity])
+}
+
+model Package {
+  id          String   @id @default(cuid())
+  tenantId    String
+  hallId      String
+  name        String
+  description String   @default("")
+  priceCents  Int
+  guestCapacity Int?
+  /// JSON array of inclusion strings
+  inclusions  String   @default("[]")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  tenant Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  hall   Hall     @relation(fields: [hallId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([tenantId, hallId])
+  @@index([tenantId, active])
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  tenantId    String
+  hallId      String?
+  name        String
+  description String   @default("")
+  priceCents  Int
+  /// per_event | per_guest | per_hour
+  unit        String   @default("per_event")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  hall   Hall?  @relation(fields: [hallId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, hallId])
+  @@index([tenantId, active])
+}
+
+model Offer {
+  id              String   @id @default(cuid())
+  tenantId        String
+  hallId          String?
+  title           String
+  description     String   @default("")
+  discountPercent Int      @default(0)
+  startsAt        DateTime
+  endsAt          DateTime
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  hall   Hall?  @relation(fields: [hallId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, active])
+}
+
+/// Tenant-scoped customer record (the tenant's own CRM entry). The same human can
+/// exist once per tenant; each row belongs to exactly one tenant.
+model Customer {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String?
+  name      String
+  email     String
+  phone     String?
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User?     @relation(fields: [userId], references: [id])
+  bookings Booking[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId, createdAt])
+  @@index([userId])
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  tenantId    String
+  hallId      String
+  customerId  String
+  userId      String?
+  packageId   String?
+  eventDate   DateTime
+  guestCount  Int
+  totalCents  Int
+  /// pending | confirmed | cancelled | completed
+  status      String   @default("pending")
+  /// public | dashboard
+  source      String   @default("public")
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  hall     Hall     @relation(fields: [hallId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id])
+  package  Package? @relation(fields: [packageId], references: [id])
+
+  @@index([tenantId, status])
+  @@index([tenantId, eventDate])
+  @@index([tenantId, createdAt])
+  @@index([hallId, eventDate])
+  @@index([userId])
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  /// tenant_owner | tenant_manager | tenant_staff
+  role      String
+  /// invited | active | disabled
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([tenantId, role])
+  @@index([userId])
+}
+
+model EmployeeInvite {
+  id              String   @id @default(cuid())
+  tenantId        String
+  email           String
+  role            String
+  token           String   @unique
+  /// pending | accepted | revoked
+  status          String   @default("pending")
+  invitedByUserId String?
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  tenantId    String?
+  actorUserId String?
+  action      String
+  entity      String
+  entityId    String?
+  meta        String   @default("{}")
+  createdAt   DateTime @default(now())
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([action, createdAt])
+}

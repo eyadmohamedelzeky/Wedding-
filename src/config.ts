@@ -1,0 +1,22 @@
+import 'dotenv/config';
+
+const nodeEnv = process.env.NODE_ENV ?? 'development';
+const jwtSecret = process.env.JWT_SECRET ?? 'dev-insecure-secret-change-me';
+
+if (nodeEnv === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET must be set when NODE_ENV=production');
+}
+
+export const config = {
+  nodeEnv,
+  isProd: nodeEnv === 'production',
+  isTest: nodeEnv === 'test',
+  port: Number(process.env.PORT ?? 3000),
+  jwtSecret,
+  databaseUrl: process.env.DATABASE_URL ?? 'file:./dev.db',
+  tokenTtlSeconds: 60 * 60 * 12,
+  cookieName: 'whs_token',
+  currency: process.env.CURRENCY ?? 'EGP',
+};
+
+export type AppConfig = typeof config;
