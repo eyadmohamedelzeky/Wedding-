@@ -9,11 +9,18 @@ import '../../l10n/app_localizations.dart';
 import '../blocs/booking_cubit.dart';
 import '../blocs/hall_cubit.dart';
 import '../widgets/async_view.dart';
+import '../widgets/hall_visual.dart';
 import 'booking_screen.dart';
 
-/// One hall, with its packages, services and offers, and the way into booking.
+/// One hall: a gradient hero, the facts, then packages, services and offers as
+/// cards, and the way into booking.
 class HallDetailScreen extends StatelessWidget {
-  const HallDetailScreen({super.key, required this.hallId, required this.catalogue, required this.bookings});
+  const HallDetailScreen({
+    super.key,
+    required this.hallId,
+    required this.catalogue,
+    required this.bookings,
+  });
 
   final String hallId;
   final CatalogueRepository catalogue;
@@ -26,7 +33,7 @@ class HallDetailScreen extends StatelessWidget {
     return BlocProvider<HallCubit>(
       create: (_) => HallCubit(repository: catalogue, hallId: hallId)..load(),
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.navCatalogue)),
+        appBar: AppBar(title: Text(l10n.navBrowse)),
         body: BlocBuilder<HallCubit, HallState>(
           builder: (context, state) {
             return AsyncView<Hall>(
@@ -54,151 +61,188 @@ class _HallBody extends StatelessWidget {
     final arabic = format.isArabic;
     final theme = Theme.of(context);
 
-    Widget section(String title, List<Widget> children) {
-      if (children.isEmpty) return const SizedBox.shrink();
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return ContentFrame(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          const SizedBox(height: 24),
-          Text(title, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          ...children,
-        ],
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(hall.displayName(arabic), style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 4),
-        Text(
-          '${hall.business?.displayName(arabic) ?? ''} · ${hall.displayCity(arabic)}',
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            Chip(label: Text(l10n.capacityGuests(hall.capacity))),
-            Chip(label: Text('${l10n.priceFrom} ${format.money(hall.basePriceCents)}')),
-          ],
-        ),
-        section(l10n.hallAbout, [
-          Text(hall.displayDescription(arabic), style: theme.textTheme.bodyMedium),
-        ]),
-        section(
-          l10n.hallAmenities,
-          [
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: hall
-                  .displayAmenities(arabic)
-                  .map((item) => Chip(label: Text(item)))
-                  .toList(),
+          _Hero(hall: hall, format: format),
+          const SizedBox(height: 16),
+          _Card(
+            title: l10n.hallAbout,
+            child: Text(hall.displayDescription(arabic), style: theme.textTheme.bodyMedium),
+          ),
+          if (hall.displayAmenities(arabic).isNotEmpty)
+            _Card(
+              title: l10n.hallAmenities,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: hall
+                    .displayAmenities(arabic)
+                    .map((item) => Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: HallPalette.page,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+                          ),
+                          child: Text(item, style: theme.textTheme.labelMedium),
+                        ))
+                    .toList(),
+              ),
             ),
-          ],
-        ),
-        section(
-          l10n.hallOffers,
-          hall.offers
-              .map((offer) => Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.local_offer_outlined),
-                      title: Text(offer.displayTitle(arabic)),
-                      subtitle: Text(
-                        '${l10n.hallDiscount(offer.discountPercent)}'
-                        '${offer.endsAt == null ? '' : ' · ${l10n.hallOfferUntil} ${format.date(offer.endsAt)}'}',
-                      ),
-                    ),
-                  ))
-              .toList(),
-        ),
-        section(
-          l10n.hallPackages,
-          hall.packages.isEmpty
-              ? [Text(l10n.hallNoPackages, style: theme.textTheme.bodyMedium)]
-              : hall.packages
-                  .map((pkg) => Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+          if (hall.offers.isNotEmpty)
+            _Card(
+              title: l10n.hallOffers,
+              child: Column(
+                children: hall.offers
+                    .map((offer) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
                             children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(pkg.displayName(arabic),
-                                        style: theme.textTheme.titleSmall),
-                                  ),
-                                  Text(format.money(pkg.priceCents),
-                                      style: theme.textTheme.titleSmall),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.capacityGuests(pkg.guestCapacity),
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: theme.colorScheme.outline),
-                              ),
-                              if (pkg.displayInclusions(arabic).isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  pkg.displayInclusions(arabic).join(' · '),
-                                  style: theme.textTheme.bodySmall,
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: HallPalette.gold.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
-                              ],
+                                child: Text(
+                                  l10n.hallDiscount(offer.discountPercent),
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: const Color(0xFF7C2D12),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(offer.displayTitle(arabic),
+                                        style: theme.textTheme.bodyLarge),
+                                    if (offer.endsAt != null)
+                                      Text(
+                                        '${l10n.hallOfferUntil} ${format.date(offer.endsAt)}',
+                                        style: theme.textTheme.bodySmall?.copyWith(
+                                            color: theme.colorScheme.onSurfaceVariant),
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
-                        ),
-                      ))
-                  .toList(),
-        ),
-        section(
-          l10n.hallServices,
-          hall.services
-              .map((service) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
+                        ))
+                    .toList(),
+              ),
+            ),
+          _Card(
+            title: l10n.hallPackages,
+            child: hall.packages.isEmpty
+                ? Text(l10n.hallNoPackages, style: theme.textTheme.bodyMedium)
+                : Column(
+                    children: hall.packages
+                        .map((pkg) => Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: HallPalette.page,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          pkg.displayName(arabic),
+                                          style: theme.textTheme.titleSmall
+                                              ?.copyWith(fontWeight: FontWeight.w700),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        format.money(pkg.priceCents),
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(fontWeight: FontWeight.w700),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.capacityGuests(pkg.guestCapacity),
+                                    style: theme.textTheme.bodySmall
+                                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                  ),
+                                  if (pkg.displayInclusions(arabic).isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      pkg.displayInclusions(arabic).join(' · '),
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ))
+                        .toList(),
+                  ),
+          ),
+          if (hall.services.isNotEmpty)
+            _Card(
+              title: l10n.hallServices,
+              child: Column(
+                children: [
+                  for (var index = 0; index < hall.services.length; index++) ...[
+                    if (index > 0)
+                      Divider(height: 20, color: theme.colorScheme.outlineVariant),
+                    Row(
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(service.displayName(arabic),
+                              Text(hall.services[index].displayName(arabic),
                                   style: theme.textTheme.bodyLarge),
                               Text(
-                                _unitLabel(l10n, service.unit),
+                                _unitLabel(l10n, hall.services[index].unit),
                                 style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: theme.colorScheme.outline),
+                                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Text(format.money(service.priceCents), style: theme.textTheme.bodyLarge),
+                        const SizedBox(width: 16),
+                        Text(
+                          format.money(hall.services[index].priceCents),
+                          style: theme.textTheme.bodyLarge
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
-                  ))
-              .toList(),
-        ),
-        const SizedBox(height: 28),
-        FilledButton.icon(
-          icon: const Icon(Icons.event_available),
-          label: Text(l10n.hallBookNow),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => BlocProvider<BookingCubit>(
-                create: (_) => BookingCubit(repository: bookings),
-                child: BookingScreen(hall: hall),
+                  ],
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            icon: const Icon(Icons.event_available),
+            label: Text(l10n.hallBookNow),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BlocProvider<BookingCubit>(
+                  create: (_) => BookingCubit(repository: bookings),
+                  child: BookingScreen(hall: hall),
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-      ],
+        ],
+      ),
     );
   }
 
@@ -213,5 +257,137 @@ class _HallBody extends StatelessWidget {
       default:
         return l10n.unitPerEvent;
     }
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.hall, required this.format});
+
+  final Hall hall;
+  final AppFormat format;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final arabic = format.isArabic;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Stack(
+        children: [
+          HallBanner(
+            name: hall.displayName(arabic),
+            height: 220,
+            radius: BorderRadius.zero,
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topCenter,
+                  end: AlignmentDirectional.bottomCenter,
+                  colors: [Colors.transparent, Colors.black.withValues(alpha: 0.55)],
+                ),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            start: 18,
+            end: 18,
+            bottom: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hall.displayName(arabic),
+                  style: theme.textTheme.headlineSmall
+                      ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${hall.business?.displayName(arabic) ?? ''} · ${hall.displayCity(arabic)}',
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _HeroChip(
+                      icon: Icons.groups_outlined,
+                      text: l10n.capacityGuests(hall.capacity),
+                    ),
+                    _HeroChip(
+                      icon: Icons.payments_outlined,
+                      text: '${l10n.priceFrom} ${format.money(hall.basePriceCents)}',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroChip extends StatelessWidget {
+  const _HeroChip({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: Colors.white),
+          const SizedBox(width: 6),
+          Text(text,
+              style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
+    );
   }
 }

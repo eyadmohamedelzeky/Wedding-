@@ -8,6 +8,7 @@ import '../../data/repositories/catalogue_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../blocs/catalogue_cubit.dart';
 import '../widgets/async_view.dart';
+import '../widgets/hall_visual.dart';
 import 'hall_detail_screen.dart';
 
 /// The public catalogue: every approved hall from every business, with the
@@ -77,6 +78,18 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     }
   }
 
+  void _openHall(Hall hall) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HallDetailScreen(
+          hallId: hall.id,
+          catalogue: widget.catalogue,
+          bookings: widget.bookings,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -85,77 +98,87 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     return BlocBuilder<CatalogueCubit, CatalogueState>(
       builder: (context, state) {
         final page = state.halls.data;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _FilterBar(
-              searchController: _searchController,
-              capacityController: _capacityController,
-              date: _date,
-              onCityChanged: (value) {
-                setState(() => _city = value);
-                _apply();
-              },
-              onPickDate: _pickDate,
-              onApply: _apply,
-              onReset: _reset,
-            ),
-            if (page != null && page.total > 0)
+        return ContentFrame(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  l10n.resultsCount(page.total),
-                  style: Theme.of(context).textTheme.bodyMedium,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: _FilterCard(
+                  searchController: _searchController,
+                  capacityController: _capacityController,
+                  date: _date,
+                  onCityChanged: (value) {
+                    setState(() => _city = value);
+                    _apply();
+                  },
+                  onPickDate: _pickDate,
+                  onApply: _apply,
+                  onReset: _reset,
                 ),
               ),
-            Expanded(
-              child: AsyncView<HallPage>(
-                state: state.halls,
-                onRetry: () => context.read<CatalogueCubit>().load(),
-                emptyIcon: Icons.search_off,
-                emptyTitle: l10n.catalogueEmpty,
-                emptyHint: l10n.catalogueEmptyHint,
-                builder: (context, data) => RefreshIndicator(
-                  onRefresh: () => context.read<CatalogueCubit>().load(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    itemCount: data.items.length + (data.hasMore ? 1 : 0),
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      if (index >= data.items.length) {
-                        return OutlinedButton(
-                          onPressed: () => context.read<CatalogueCubit>().nextPage(),
-                          child: Text(l10n.viewHall),
-                        );
-                      }
-                      final hall = data.items[index];
-                      return _HallCard(
-                        hall: hall,
-                        format: format,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => HallDetailScreen(
-                              hallId: hall.id,
-                              catalogue: widget.catalogue,
-                              bookings: widget.bookings,
-                            ),
+              if (page != null && page.total > 0)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                  child: Text(
+                    l10n.resultsCount(page.total),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
+                ),
+              Expanded(
+                child: AsyncView<HallPage>(
+                  state: state.halls,
+                  onRetry: () => context.read<CatalogueCubit>().load(),
+                  emptyIcon: Icons.search_off,
+                  emptyTitle: l10n.catalogueEmpty,
+                  emptyHint: l10n.catalogueEmptyHint,
+                  builder: (context, data) => RefreshIndicator(
+                    onRefresh: () => context.read<CatalogueCubit>().load(),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // Cards get room to breathe on a wide screen instead of
+                        // stretching into a full-width row.
+                        final columns = constraints.maxWidth >= 1180
+                            ? 3
+                            : constraints.maxWidth >= 760
+                                ? 2
+                                : 1;
+                        return GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16,
+                            mainAxisExtent: 340,
                           ),
-                        ),
-                      );
-                    },
+                          itemCount: data.items.length,
+                          itemBuilder: (context, index) {
+                            final hall = data.items[index];
+                            return _HallCard(
+                              hall: hall,
+                              format: format,
+                              onTap: () => _openHall(hall),
+                            );
+                          },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 }
 
-class _FilterBar extends StatelessWidget {
-  const _FilterBar({
+class _FilterCard extends StatelessWidget {
+  const _FilterCard({
     required this.searchController,
     required this.capacityController,
     required this.date,
@@ -176,8 +199,15 @@ class _FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
+    final theme = Theme.of(context);
+
+    return Container(
       padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -239,7 +269,11 @@ class _FilterBar extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(onPressed: onApply, child: Text(l10n.filterApply)),
+                child: FilledButton.icon(
+                  onPressed: onApply,
+                  icon: const Icon(Icons.search, size: 18),
+                  label: Text(l10n.filterApply),
+                ),
               ),
             ],
           ),
@@ -253,6 +287,9 @@ class _FilterBar extends StatelessWidget {
   }
 }
 
+/// A hall card: gradient header with the hall's mark, then the name, the
+/// business, the key facts, and a price row with the action. Deliberately the
+/// same shape as the web card so the two products look like one thing.
 class _HallCard extends StatelessWidget {
   const _HallCard({required this.hall, required this.format, required this.onTap});
 
@@ -265,71 +302,130 @@ class _HallCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final arabic = format.isArabic;
+    final offer = hall.offers.isEmpty ? null : hall.offers.first;
 
-    return Card(
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(hall.displayName(arabic), style: theme.textTheme.titleMedium),
-                        const SizedBox(height: 2),
-                        Text(
-                          hall.business?.displayName(arabic) ?? '',
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: theme.colorScheme.outline),
+              HallBanner(
+                name: hall.displayName(arabic),
+                badge: offer == null
+                    ? null
+                    : Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: HallPalette.gold,
+                          borderRadius: BorderRadius.circular(999),
                         ),
-                      ],
-                    ),
-                  ),
-                  if (hall.offers.isNotEmpty)
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(l10n.hallDiscount(hall.offers.first.discountPercent)),
-                    ),
-                ],
+                        child: Text(
+                          l10n.hallDiscount(offer.discountPercent),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 12,
-                runSpacing: 6,
-                children: [
-                  _Meta(icon: Icons.place_outlined, text: hall.displayCity(arabic)),
-                  _Meta(
-                    icon: Icons.groups_outlined,
-                    text: l10n.capacityGuests(hall.capacity),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hall.displayName(arabic),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hall.business?.displayName(arabic) ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          _Meta(icon: Icons.place_outlined, text: hall.displayCity(arabic)),
+                          _Meta(
+                            icon: Icons.groups_outlined,
+                            text: l10n.capacityGuests(hall.capacity),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: hall
+                              .displayAmenities(arabic)
+                              .take(3)
+                              .map((amenity) => Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: HallPalette.page,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(amenity, style: theme.textTheme.labelSmall),
+                                  ))
+                              .toList(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.priceFrom,
+                                  style: theme.textTheme.labelSmall
+                                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                ),
+                                Text(
+                                  format.money(hall.basePriceCents),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: onTap,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                            ),
+                            child: Text(l10n.viewHall),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  _Meta(
-                    icon: Icons.payments_outlined,
-                    text: '${l10n.priceFrom} ${format.money(hall.basePriceCents)}',
-                  ),
-                ],
-              ),
-              if (hall.displayAmenities(arabic).isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: hall
-                      .displayAmenities(arabic)
-                      .take(4)
-                      .map((amenity) => Chip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text(amenity),
-                          ))
-                      .toList(),
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -350,7 +446,7 @@ class _Meta extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: theme.colorScheme.outline),
+        Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 4),
         Text(text, style: theme.textTheme.bodySmall),
       ],

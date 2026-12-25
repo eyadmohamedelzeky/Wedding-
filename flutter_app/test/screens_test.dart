@@ -16,6 +16,7 @@ import 'package:wedding_halls_app/presentation/screens/catalogue_screen.dart';
 import 'package:wedding_halls_app/presentation/screens/hall_detail_screen.dart';
 import 'package:wedding_halls_app/presentation/screens/my_bookings_screen.dart';
 import 'package:wedding_halls_app/presentation/screens/tenant_overview_screen.dart';
+import 'package:wedding_halls_app/presentation/widgets/hall_visual.dart';
 
 import 'helpers.dart';
 
@@ -56,6 +57,22 @@ void main() {
       expect(find.text('Grand Ballroom'), findsOneWidget);
       expect(find.text('Nile Grand Halls'), findsOneWidget);
       expect(find.textContaining('halls available'), findsOneWidget);
+    });
+
+    testWidgets('renders a card with its gradient header, price and action', (tester) async {
+      when(() => catalogue.search(any(), page: any(named: 'page'), pageSize: any(named: 'pageSize')))
+          .thenAnswer((_) async => HallPage(items: [sampleHall()], total: 1, page: 1, pageSize: 12));
+
+      await pumpApp(tester, screen());
+      await tester.pumpAndSettle();
+
+      // The card is not a blank box: it carries the hall's mark, the price and
+      // the action that opens it.
+      expect(find.byType(HallBanner), findsOneWidget);
+      expect(find.text('GB'), findsOneWidget);
+      expect(find.text('45,000 EGP'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'View hall'), findsOneWidget);
+      expect(find.text('Air conditioned'), findsOneWidget);
     });
 
     testWidgets('renders Arabic content right-to-left', (tester) async {
@@ -105,9 +122,10 @@ void main() {
 
       expect(find.text('Grand Ballroom'), findsOneWidget);
       expect(find.text('Golden package'), findsOneWidget);
-      expect(find.text('Extra hour'), findsOneWidget);
 
-      // The booking action sits below the fold on a phone-sized viewport.
+      // Services and the action sit below the fold on a phone-sized viewport.
+      await tester.scrollUntilVisible(find.text('Extra hour'), 300);
+      expect(find.text('Extra hour'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Book this hall'), 300);
       expect(find.text('Book this hall'), findsOneWidget);
     });

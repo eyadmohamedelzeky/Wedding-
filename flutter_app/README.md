@@ -121,10 +121,37 @@ lib/
   (`ApiClient.onUnauthenticated` -> `AuthCubit.onUnauthenticated`).
 * The token and the language choice persist in `shared_preferences`.
 
+## Design system
+
+The client reuses the web app's visual language rather than inventing a second
+one, so the two products read as one product:
+
+* **Colour** - the same violet (`#6D28D9`) for primary actions and the active
+  destination, the same light page background, and the same tinted surfaces for
+  cards. Status colours (amber pending, teal confirmed, rose cancelled) match
+  the web dashboard.
+* **Shape** - 16px card radius, soft elevation, 12-14px inner radius for
+  sub-cards (packages, chips).
+* **Hall art** - a deterministic gradient banner derived from the hall name with
+  a ring pattern and an initial medallion, exactly like the web catalogue, plus
+  an optional discount badge. No stock photos.
+* **Cards carry content** - a catalogue card shows the banner, name, business,
+  city and capacity, up to three amenity chips, the starting price and a
+  "View hall" action. A wide screen gets three columns, a tablet two, a phone
+  one.
+* **Dashboards use stat cards** - icon tile, label, then the number, tinted per
+  metric, with the plan shown as a card with its status and a hall meter.
+* **Width** - content is capped at 1120px and centred (`ContentFrame`) so lists
+  do not stretch into unreadable lines on a large screen, while the lists
+  themselves still fill the frame.
+* `lib/presentation/widgets/hall_visual.dart` (palette, banner, frame) and
+  `lib/presentation/widgets/stat_card.dart` hold these pieces; screens compose
+  them instead of hand-rolling their own card styles.
+
 ## Tests
 
 ```bash
-flutter test        # 28 tests
+flutter test        # 29 tests
 ```
 
 * `test/api_client_test.dart` - bearer header, query building, API error codes
@@ -140,13 +167,17 @@ flutter test        # 28 tests
   (numbers, plan, staff read-only notice) and the admin list (approve vs
   suspend). Every screen is asserted against a mocked repository, so no screen
   can regress into a blank page without a test failing.
+* One test is there specifically for the catalogue card: it asserts the card
+  renders its gradient header and initial, its price, its amenity chip and its
+  "View hall" button, so the card cannot silently degrade into an empty white
+  rectangle again.
 
 ## Still missing
 * No Android or iOS build has been produced here (no Android SDK in this
   environment); only the web build has been compiled and run.
-* No screenshot automation for the inner screens: the app reaches them only
-  after a real sign-in, so the visual check so far covers the login screen and
-  the widget tests, not a photographed dashboard.
+* Screenshots of the inner screens come from a demo build
+  (`--dart-define=DEMO_MODE=true` plus `?demo=<email>&screen=...`); that flag is
+  a review aid, not a feature to ship. A normal build never reads it.
 * Hall images are the app's gradient placeholders, same as the web app: there is
   no photo pipeline.
 * Analytics in the app is the same numbers as the API returns, without charts.

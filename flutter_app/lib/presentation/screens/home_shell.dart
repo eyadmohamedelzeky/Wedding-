@@ -11,6 +11,7 @@ import '../blocs/auth_cubit.dart';
 import '../blocs/locale_cubit.dart';
 import '../blocs/booking_cubit.dart';
 import '../blocs/tenant_cubit.dart';
+import '../widgets/hall_visual.dart';
 import 'admin_screen.dart';
 import 'booking_screen.dart';
 import 'catalogue_screen.dart';
@@ -159,9 +160,11 @@ class _HomeShellState extends State<HomeShell> {
 
     final body = BlocProvider<TenantCubit>(
       create: (_) => TenantCubit(repository: widget.tenants, membership: membership)..load(),
-      child: IndexedStack(
-        index: _index.clamp(0, destinations.length - 1),
-        children: destinations.map((destination) => destination.builder()).toList(),
+      child: ContentFrame(
+        child: IndexedStack(
+          index: _index.clamp(0, destinations.length - 1),
+          children: destinations.map((destination) => destination.builder()).toList(),
+        ),
       ),
     );
 

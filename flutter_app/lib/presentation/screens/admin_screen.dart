@@ -7,6 +7,8 @@ import '../../data/repositories/admin_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../blocs/admin_cubit.dart';
 import '../widgets/async_view.dart';
+import '../widgets/hall_visual.dart';
+import '../widgets/stat_card.dart';
 
 /// The platform admin surface: the totals, then every business with the
 /// decision that fits its state (approve/reject, suspend, reactivate).
@@ -26,51 +28,66 @@ class AdminScreen extends StatelessWidget {
         builder: (context, state) {
           return RefreshIndicator(
             onRefresh: () => context.read<AdminCubit>().load(),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
+            child: ContentFrame(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                children: [
                 if (state.overview.data != null) ...[
-                  Row(
+                  IntrinsicHeight(
+                    child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: _Stat(
+                        child: StatCard(
                           label: l10n.adminTenants,
                           value: format.number(state.overview.data!.tenants),
+                          icon: Icons.apartment_outlined,
+                          tint: HallPalette.violet,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _Stat(
+                        child: StatCard(
                           label: l10n.navBookings,
                           value: format.number(state.overview.data!.bookings),
+                          icon: Icons.event_note_outlined,
+                          tint: const Color(0xFF0F766E),
                         ),
                       ),
                     ],
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
+                  IntrinsicHeight(
+                    child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: _Stat(
+                        child: StatCard(
                           label: l10n.adminConfirmedRevenue,
                           value: format.money(state.overview.data!.gmvCents),
+                          icon: Icons.payments_outlined,
+                          tint: const Color(0xFFB45309),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _Stat(
+                        child: StatCard(
                           label: l10n.adminPlatformCommission,
                           value: format.money(state.overview.data!.commissionCents),
+                          icon: Icons.percent,
+                          tint: const Color(0xFFBE185D),
                         ),
                       ),
                     ],
+                    ),
                   ),
                   const SizedBox(height: 20),
                 ],
                 Text(l10n.adminTenants, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 520,
+                  height: 560,
                   child: AsyncView<List<TenantSummary>>(
                     state: state.tenants,
                     onRetry: () => context.read<AdminCubit>().load(),
@@ -87,7 +104,8 @@ class AdminScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -174,30 +192,5 @@ class _TenantCard extends StatelessWidget {
       default:
         return l10n.statusPending;
     }
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: theme.textTheme.labelMedium),
-            const SizedBox(height: 6),
-            Text(value, style: theme.textTheme.titleLarge),
-          ],
-        ),
-      ),
-    );
   }
 }
