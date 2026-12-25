@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/brand.dart';
 import 'core/demo.dart';
 import 'data/models/session.dart';
 import 'data/repositories/admin_repository.dart';
@@ -13,6 +14,7 @@ import 'presentation/blocs/catalogue_cubit.dart';
 import 'presentation/blocs/locale_cubit.dart';
 import 'presentation/screens/home_shell.dart';
 import 'presentation/screens/login_screen.dart';
+import 'presentation/widgets/brand_intro.dart';
 
 /// The app: locale, theme and the one decision that matters at the top level -
 /// signed in or not.
@@ -43,13 +45,44 @@ class WeddingHallsApp extends StatelessWidget {
       supportedLocales: LocaleCubit.supported,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildTheme(),
-      home: _RootGate(
+      home: _IntroGate(
+        freezeAt: demo?.intro,
+        child: _RootGate(
         demo: demo,
         catalogue: catalogue,
         bookings: bookings,
         tenants: tenants,
         admin: admin,
       ),
+      ),
+    );
+  }
+}
+
+/// Plays the animated intro once on cold start, then shows the app.
+///
+/// Skipped entirely when the platform asks for reduced motion, and when the
+/// demo build pins a frame (`?intro=0.6`) it never hands off, so a screenshot
+/// run can photograph that frame.
+class _IntroGate extends StatefulWidget {
+  const _IntroGate({required this.child, this.freezeAt});
+
+  final Widget child;
+  final double? freezeAt;
+
+  @override
+  State<_IntroGate> createState() => _IntroGateState();
+}
+
+class _IntroGateState extends State<_IntroGate> {
+  bool _finished = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_finished) return widget.child;
+    return BrandIntro(
+      freezeAt: widget.freezeAt,
+      onDone: () => setState(() => _finished = true),
     );
   }
 }
@@ -60,7 +93,7 @@ ThemeData buildTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: const Color(0xFFF6F5FB),
+    scaffoldBackgroundColor: Brand.page,
     cardTheme: CardThemeData(
       elevation: 0,
       color: Colors.white,

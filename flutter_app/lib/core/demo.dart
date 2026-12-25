@@ -19,6 +19,7 @@ class DemoLaunch {
     this.tab = 0,
     this.screen,
     this.hallId,
+    this.intro,
   });
 
   final String email;
@@ -27,6 +28,10 @@ class DemoLaunch {
   final int tab;
   final String? screen;
   final String? hallId;
+
+  /// Pins the animated intro to one frame (0..1) instead of playing it, so the
+  /// intro can be photographed. Demo builds only.
+  final double? intro;
 
   static const bool enabled = bool.fromEnvironment('DEMO_MODE');
 
@@ -43,6 +48,7 @@ class DemoLaunch {
       tab: int.tryParse(query['tab'] ?? '') ?? 0,
       screen: query['screen'],
       hallId: query['hall'],
+      intro: double.tryParse(query['intro'] ?? ''),
     );
   }
 }
