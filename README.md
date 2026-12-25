@@ -7,7 +7,7 @@ feature gating, and a public catalogue where customers book halls from any busin
 single account.
 
 Node 22 · TypeScript · Express · Prisma · SQLite by default (PostgreSQL supported) ·
-server-rendered admin/dashboard (EJS) · Arabic + English, full RTL · 54 automated tests.
+server-rendered admin/dashboard (EJS) · Arabic + English, full RTL · 56 automated tests.
 
 ---
 
@@ -336,7 +336,7 @@ deletes, role escalation, plan escalation, suspended/pending/expired tenants.
 npm test
 ```
 
-4 files, 54 tests, one command, own SQLite database (`prisma/test.db`, recreated per run — the
+4 files, 56 tests, one command, own SQLite database (`prisma/test.db`, recreated per run — the
 demo database is never touched).
 
 `tests/isolation.test.ts`

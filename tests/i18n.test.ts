@@ -210,6 +210,46 @@ describe('every page renders in both languages', () => {
     expect(/[٠-٩]/.test(en.text)).toBe(false);
   });
 
+  it('uses Arabic-Indic digits everywhere Arabic text shows a number', async () => {
+    const problems: string[] = [];
+
+    for (const { url, token } of pagesToCheck()) {
+      const sep = url.includes('?') ? '&' : '?';
+      const target = `${url}${sep}lang=ar`;
+      const res = token
+        ? await request(app).get(target).set('Cookie', cookie(token))
+        : await request(app).get(target);
+      if (res.status !== 200) continue;
+
+      const text = res.text
+        .replace(/<script[\s\S]*?<\/script>/g, ' ')
+        .replace(/<style[\s\S]*?<\/style>/g, ' ')
+        .replace(/<[^>]+>/g, ' ');
+      const tokens = text.match(/[^\s<>]{0,12}[0-9][^\s<>]{0,12}/g) ?? [];
+      // Technical strings (ids, slugs, urls, codes) may keep Latin digits; plain numbers may not.
+      const latin = tokens.filter((token) => !/[A-Za-z_/#@:%]/.test(token));
+      if (latin.length) problems.push(`${target} shows Latin digits: ${latin.slice(0, 4).join(', ')}`);
+    }
+
+    expect(problems).toEqual([]);
+  }, 60000);
+
+  it('keeps Arabic navigation, footer and feature copy free of Latin words', () => {
+    const ar = dictionaries.ar as Record<string, string>;
+    const keys = [
+      'footer.note',
+      'footer.apiDocs',
+      'footer.openapi',
+      'footer.health',
+      'feature.api_access',
+      'admin.tenants.feeRange',
+    ];
+    for (const key of keys) {
+      expect(ar[key], key).toBeDefined();
+      expect(ar[key], key).not.toMatch(/[A-Za-z]/);
+    }
+  });
+
   it('mirrors the layout class for RTL and not for LTR', async () => {
     const ar = await request(app).get('/plans?lang=ar');
     const en = await request(app).get('/plans?lang=en');

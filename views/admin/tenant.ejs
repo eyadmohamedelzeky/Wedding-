@@ -51,8 +51,9 @@
     <h3><%= t('common.commission') %></h3>
     <form method="post" action="/admin/tenants/<%= tenant.id %>/commission" style="margin-block-start: var(--s-3)">
       <div class="field">
-        <label class="label" for="a-fee"><%= t('admin.tenants.setFee') %> (0 – 0.5)</label>
+        <label class="label" for="a-fee"><%= t('admin.tenants.setFee') %></label>
         <input class="input" id="a-fee" name="commissionRate" value="<%= tenant.commissionRate %>" />
+        <span class="field__hint"><%= t('admin.tenants.feeRange') %></span>
       </div>
       <div class="form-actions" style="margin-block-start: var(--s-3)">
         <button class="btn btn--primary btn--sm" type="submit"><%= t('common.save') %></button>

@@ -402,6 +402,7 @@ export const en: Record<string, string> = {
   'admin.tenants.suspend': 'Suspend',
   'admin.tenants.activate': 'Reactivate',
   'admin.tenants.manage': 'Manage',
+  'admin.tenants.feeRange': 'A number between 0 and 0.5 (0.07 means 7%).',
   'admin.tenants.setFee': 'Set fee',
   'admin.tenants.applyPlan': 'Apply plan',
   'admin.tenants.planAndBilling': 'Plan and billing',
