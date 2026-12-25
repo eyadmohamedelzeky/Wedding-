@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from './middleware/error';
 import { openApiDocument } from './openapi';
 import { adminRouter } from './routes/admin';
 import { authRouter } from './routes/auth';
+import { meRouter } from './routes/me';
 import { publicRouter } from './routes/public';
 import { tenantRouter } from './routes/tenant';
 import { webRouter } from './web/routes';
@@ -33,6 +34,7 @@ export function createApp(): express.Express {
 
   app.use('/api/auth', authRouter);
   app.use('/api/public', publicRouter);
+  app.use('/api/me', meRouter);
   app.use('/api/tenants', tenantRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api', notFoundHandler);

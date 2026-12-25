@@ -354,6 +354,14 @@ export const openApiDocument = {
       },
     },
     /* ----------------------------------------------------------- tenant */
+    '/api/me/bookings': {
+      get: {
+        tags: ['Account'],
+        summary: 'The signed-in customer\'s own bookings, across every business',
+        security: bearer,
+        responses: { 200: ok('Own bookings'), 401: err('Not signed in') },
+      },
+    },
     '/api/tenants': {
       get: {
         tags: ['Tenant'],
