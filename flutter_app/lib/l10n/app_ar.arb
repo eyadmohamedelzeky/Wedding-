@@ -192,5 +192,6 @@
   "errorNotFound": "لم يعد هذا العنصر موجوداً.",
   "errorPlanLimit": "هذه الميزة غير متاحة في باقتك.",
   "errorGeneric": "حدث خطأ ما.",
-  "errorRetry": "حاول مرة أخرى"
+  "errorRetry": "حاول مرة أخرى",
+  "currencyLabel": "ج.م"
 }

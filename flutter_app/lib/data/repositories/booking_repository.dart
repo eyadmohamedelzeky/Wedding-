@@ -15,17 +15,20 @@ class BookingRepository {
     String? packageId,
     String? notes,
   }) async {
-    final json = await client.post('/api/public/bookings', body: {
+    final body = <String, dynamic>{
       'hallId': hallId,
       'eventDate': '${eventDate.year.toString().padLeft(4, '0')}-'
           '${eventDate.month.toString().padLeft(2, '0')}-'
           '${eventDate.day.toString().padLeft(2, '0')}',
       'guestCount': guestCount,
-      'packageId': ?packageId,
       'notes': notes ?? '',
-    });
-    final body = asMap(json);
-    final booking = body['booking'] is Map ? asMap(body['booking']) : body;
+    };
+    if (packageId != null && packageId.isNotEmpty) {
+      body['packageId'] = packageId;
+    }
+    final json = await client.post('/api/public/bookings', body: body);
+    final response = asMap(json);
+    final booking = response['booking'] is Map ? asMap(response['booking']) : response;
     return Booking.fromJson(booking);
   }
 

@@ -80,8 +80,8 @@ class ApiClient {
         code: ApiException.networkCode,
         message: 'The server took too long to answer.',
       );
-    } catch (error) {
-      throw ApiException(
+    } catch (_) {
+      throw const ApiException(
         code: ApiException.networkCode,
         message: 'Could not reach the server. Check that it is running.',
       );

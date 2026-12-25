@@ -192,5 +192,6 @@
   "errorNotFound": "That item no longer exists.",
   "errorPlanLimit": "Your plan does not include that.",
   "errorGeneric": "Something went wrong.",
-  "errorRetry": "Try again"
+  "errorRetry": "Try again",
+  "currencyLabel": "EGP"
 }
