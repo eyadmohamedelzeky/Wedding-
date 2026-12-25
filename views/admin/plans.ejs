@@ -1,19 +1,46 @@
-<%- include('../partials/head', { title: 'Plans' }) %>
-<p class="muted"><a href="/admin">← Super admin</a></p>
-<h1>Subscription plans</h1>
-<p class="lede">Feature keys are what the API gates on: public_listing, online_booking, offers, analytics, custom_branding, multi_hall, staff_accounts, api_access.</p>
-<table>
-  <tr><th>Plan</th><th>Monthly</th><th>Annual</th><th>Halls</th><th>Employees</th><th>Trial</th><th>Features</th></tr>
-  <% plans.forEach(function(p){ %>
-    <tr>
-      <td><strong><%= p.name %></strong><div class="muted"><%= p.code %></div></td>
-      <td><%= money(p.monthlyPriceCents) %></td>
-      <td><%= money(p.annualPriceCents) %></td>
-      <td><%= p.maxHalls %></td>
-      <td><%= p.maxEmployees %></td>
-      <td><%= p.trialDays %> days</td>
-      <td><% p.features.forEach(function(f){ %><span class="pill"><%= f %></span> <% }) %></td>
-    </tr>
-  <% }) %>
-</table>
-<%- include('../partials/foot') %>
+<%- include('../partials/app-head', { title: t('admin.plansPage.title') }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('admin.plansPage.title') %></h1>
+    <p class="page-head__sub"><%= t('admin.plansPage.sub') %></p>
+  </div>
+</div>
+<div class="card card--flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('plans.table.plan') %></th>
+          <th><%= t('plans.table.monthly') %></th>
+          <th><%= t('plans.table.annual') %></th>
+          <th><%= t('plans.table.halls') %></th>
+          <th><%= t('plans.table.employees') %></th>
+          <th><%= t('plans.table.trial') %></th>
+          <th><%= t('plans.table.features') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% plans.forEach(function(plan) { %>
+          <tr>
+            <td>
+              <div class="table__primary"><%= L.planName(plan) %></div>
+              <div class="table__sub mono"><%= plan.code %></div>
+            </td>
+            <td class="nowrap"><%= fmt.money(plan.monthlyPriceCents) %></td>
+            <td class="nowrap"><%= fmt.money(plan.annualPriceCents) %></td>
+            <td><%= fmt.num(plan.maxHalls) %></td>
+            <td><%= fmt.num(plan.maxEmployees) %></td>
+            <td><%= t('plans.days', { count: plan.trialDays }) %></td>
+            <td>
+              <div class="tag-list">
+                <% plan.features.forEach(function(feature) { %><span class="chip"><%= t('feature.' + feature) %></span><% }) %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="muted" style="margin-block-start: var(--s-3)"><%= t('admin.plansPage.note') %></p>
+<%- include('../partials/app-foot') %>

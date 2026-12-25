@@ -1,48 +1,123 @@
-<%- include('../partials/head', { title: 'Dashboard' }) %>
-<h1><%= ctx.tenant.name %></h1>
-<p class="lede">Everything here is scoped to this business. Nothing from another tenant is reachable.</p>
-<%- include('../partials/dash-nav', { ctx: ctx }) %>
-
-<div class="grid">
-  <div class="card"><div class="muted">Halls</div><div class="stat"><%= counts.halls %></div><div class="muted">limit <%= ctx.entitlements.maxHalls %></div></div>
-  <div class="card"><div class="muted">Customers</div><div class="stat"><%= counts.customers %></div></div>
-  <div class="card"><div class="muted">Team</div><div class="stat"><%= counts.members %></div><div class="muted">limit <%= ctx.entitlements.maxEmployees %></div></div>
-  <div class="card"><div class="muted">Confirmed GMV</div><div class="stat"><%= money(gmvCents) %></div><div class="muted">commission <%= Math.round(ctx.tenant.commissionRate * 100) %>%</div></div>
+<%- include('../partials/app-head', { title: t('dash.overview.title'), ctx: ctx }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= L.name(ctx.tenant) %></h1>
+    <p class="page-head__sub"><%= t('dash.overview.sub') %></p>
+  </div>
+  <div class="cluster">
+    <span class="badge <%= badgeClass(ctx.tenant.status) %>"><%= t('status.' + ctx.tenant.status) %></span>
+    <span class="badge badge--brand"><%= L.planName({ name: ctx.entitlements.planName, code: ctx.entitlements.planCode }) %></span>
+    <span class="badge <%= ctx.entitlements.isLive ? 'badge--ok' : 'badge--bad' %>"><%= t('status.' + ctx.entitlements.subscriptionStatus) %></span>
+  </div>
 </div>
 
 <% if (ctx.tenant.status !== 'approved') { %>
-  <div class="flash err" style="margin-top:16px">This business is <strong><%= ctx.tenant.status %></strong>: it cannot appear publicly or take online bookings until a platform admin approves it.</div>
+  <div class="alert alert--warn" role="status"><%- icon('alert') %><div class="alert__body"><%= t('dash.warning.unapproved', { status: t('status.' + ctx.tenant.status) }) %></div></div>
 <% } %>
 <% if (!ctx.entitlements.isLive) { %>
-  <div class="flash err">Your subscription is not active, so plan features are locked. Ask the platform admin to renew it.</div>
+  <div class="alert alert--err" role="status"><%- icon('alert') %><div class="alert__body"><%= t('dash.warning.expired') %></div></div>
 <% } %>
 
-<h2>Latest bookings</h2>
-<% if (bookings.length === 0) { %><p class="muted">No bookings yet.</p><% } else { %>
-<table>
-  <tr><th>Hall</th><th>Customer</th><th>Event date</th><th>Total</th><th>Status</th></tr>
-  <% bookings.forEach(function(b){ %>
-    <tr>
-      <td><%= b.hall.name %></td>
-      <td><%= b.customer.name %><div class="muted"><%= b.customer.email %></div></td>
-      <td><%= new Date(b.eventDate).toISOString().slice(0,10) %></td>
-      <td><%= money(b.totalCents) %></td>
-      <td><span class="pill <%= b.status === 'confirmed' ? 'ok' : (b.status === 'cancelled' ? 'bad' : 'warn') %>"><%= b.status %></span></td>
-    </tr>
-  <% }) %>
-</table>
-<% } %>
-
-<h2>Your halls</h2>
-<div class="grid">
-  <% halls.forEach(function(h){ %>
-    <div class="card">
-      <h3><%= h.name %></h3>
-      <div class="muted"><%= h.city %> · <%= h.capacity %> guests</div>
-      <p><%= money(h.basePriceCents) %></p>
-      <span class="pill <%= h.status === 'published' ? 'ok' : 'warn' %>"><%= h.status %></span>
+<div class="grid grid--stats" style="margin-block-start: var(--s-4)">
+  <div class="card stat stat--accent">
+    <div class="stat__label"><%= t('dash.stat.halls') %></div>
+    <div class="stat__value"><%= fmt.num(counts.halls) %></div>
+    <div class="stat__hint"><%= t('dash.stat.hallsHint', { used: counts.halls, max: ctx.entitlements.maxHalls }) %></div>
+    <div class="meter" style="margin-block-start: var(--s-3)">
+      <% var hallPct = ctx.entitlements.maxHalls > 0 ? Math.min(100, Math.round((counts.halls / ctx.entitlements.maxHalls) * 100)) : 0; %>
+      <div class="meter__fill <%= hallPct >= 100 ? 'meter__fill--full' : '' %>" style="width: <%= hallPct %>%"></div>
     </div>
-  <% }) %>
-  <% if (halls.length === 0) { %><p class="muted">No halls yet.</p><% } %>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('dash.stat.customers') %></div>
+    <div class="stat__value"><%= fmt.num(counts.customers) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('dash.stat.team') %></div>
+    <div class="stat__value"><%= fmt.num(counts.members) %></div>
+    <div class="stat__hint"><%= t('dash.stat.teamHint', { used: counts.members, max: ctx.entitlements.maxEmployees }) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('dash.stat.gmv') %></div>
+    <div class="stat__value"><%= fmt.money(gmvCents) %></div>
+    <div class="stat__hint"><%= t('dash.stat.gmvHint', { rate: fmt.percent(ctx.tenant.commissionRate) }) %></div>
+  </div>
 </div>
-<%- include('../partials/foot') %>
+
+<div class="card card--flush" style="margin-block-start: var(--s-5)">
+  <div class="card__head">
+    <div class="card__title"><%= t('dash.latest.title') %></div>
+    <% if (ctx.perms.includes('booking:read')) { %>
+      <a class="btn btn--quiet btn--sm" href="/dashboard/bookings?tenant=<%= ctx.tenant.id %>"><span><%= t('common.view') %></span><%- icon('arrowRight', 'icon--sm') %></a>
+    <% } %>
+  </div>
+  <% if (bookings.length === 0) { %>
+    <div class="card__body">
+      <div class="empty" style="border:0;background:transparent;padding: var(--s-5) 0">
+        <div class="empty__icon"><%- icon('calendar') %></div>
+        <div class="empty__title"><%= t('dash.latest.empty') %></div>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('account.table.hall') %></th>
+            <th><%= t('dash.customers.title') %></th>
+            <th><%= t('account.table.date') %></th>
+            <th><%= t('account.table.total') %></th>
+            <th><%= t('common.status') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bookings.forEach(function(booking) { %>
+            <tr>
+              <td class="table__primary"><%= L.name(booking.hall) %></td>
+              <td>
+                <div><%= booking.customer.name %></div>
+                <div class="table__sub"><%= booking.customer.email %></div>
+              </td>
+              <td class="nowrap"><%= fmt.date(booking.eventDate) %></td>
+              <td class="nowrap"><%= fmt.money(booking.totalCents) %></td>
+              <td><span class="badge <%= badgeClass(booking.status) %>"><%= t('status.' + booking.status) %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<div class="between" style="margin-block-start: var(--s-6)">
+  <h2><%= t('dash.halls.title') %></h2>
+  <% if (ctx.perms.includes('hall:create')) { %>
+    <a class="btn btn--ghost btn--sm" href="/dashboard/halls?tenant=<%= ctx.tenant.id %>"><%- icon('plus') %><span><%= t('dash.halls.createTitle') %></span></a>
+  <% } %>
+</div>
+<% if (halls.length === 0) { %>
+  <div class="empty" style="margin-block-start: var(--s-3)">
+    <div class="empty__icon"><%- icon('building') %></div>
+    <div class="empty__title"><%= t('dash.halls.empty') %></div>
+  </div>
+<% } else { %>
+  <div class="grid grid--cards" style="margin-block-start: var(--s-3)">
+    <% halls.forEach(function(hall) { %>
+      <article class="card card--flush">
+        <div class="hall-card__media" style="aspect-ratio: 16 / 6; background-image: linear-gradient(140deg, <%= brandColor(ctx.tenant) %>, #1d1536 80%)">
+          <div class="hall-card__pattern" aria-hidden="true"></div>
+          <div class="hall-card__monogram" style="width:44px;height:44px;border-radius:14px;font-size:1rem"><%= initials(L.name(hall)) %></div>
+        </div>
+        <div class="card__body" style="padding: var(--s-4)">
+          <div class="between">
+            <div class="strong"><%= L.name(hall) %></div>
+            <span class="badge <%= badgeClass(hall.status) %>"><%= t('status.' + hall.status) %></span>
+          </div>
+          <div class="muted" style="margin-block-start:4px"><%= L.city(hall) %> · <%= t('common.guestsUpTo', { count: hall.capacity }) %></div>
+          <div class="price" style="margin-block-start: var(--s-2)"><%= fmt.money(hall.basePriceCents) %></div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('../partials/app-foot') %>

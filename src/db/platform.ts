@@ -78,15 +78,27 @@ export function membershipsForUser(userId: string) {
 export type PublicHall = {
   id: string;
   name: string;
+  nameAr: string | null;
   city: string;
+  cityAr: string | null;
   capacity: number;
   basePriceCents: number;
   description: string;
+  descriptionAr: string | null;
   amenities: string[];
-  tenant: { id: string; name: string; slug: string; branding: Record<string, unknown> };
-  packages: { id: string; name: string; priceCents: number; guestCapacity: number | null; inclusions: string[] }[];
-  services: { id: string; name: string; priceCents: number; unit: string }[];
-  offers: { id: string; title: string; discountPercent: number; endsAt: Date }[];
+  amenitiesAr: string[];
+  tenant: { id: string; name: string; nameAr: string | null; slug: string; branding: Record<string, unknown> };
+  packages: {
+    id: string;
+    name: string;
+    nameAr: string | null;
+    priceCents: number;
+    guestCapacity: number | null;
+    inclusions: string[];
+    inclusionsAr: string[];
+  }[];
+  services: { id: string; name: string; nameAr: string | null; priceCents: number; unit: string }[];
+  offers: { id: string; title: string; titleAr: string | null; discountPercent: number; endsAt: Date }[];
 };
 
 export type PublicHallFilter = {
@@ -102,33 +114,42 @@ function toPublicHall(hall: any): PublicHall {
   return {
     id: hall.id,
     name: hall.name,
+    nameAr: hall.nameAr ?? null,
     city: hall.city,
+    cityAr: hall.cityAr ?? null,
     capacity: hall.capacity,
     basePriceCents: hall.basePriceCents,
     description: hall.description,
+    descriptionAr: hall.descriptionAr ?? null,
     amenities: parseJsonArray(hall.amenities),
+    amenitiesAr: parseJsonArray(hall.amenitiesAr),
     tenant: {
       id: hall.tenant.id,
       name: hall.tenant.name,
+      nameAr: hall.tenant.nameAr ?? null,
       slug: hall.tenant.slug,
       branding: parseJsonObject(hall.tenant.branding, {}),
     },
     packages: (hall.packages ?? []).map((p: any) => ({
       id: p.id,
       name: p.name,
+      nameAr: p.nameAr ?? null,
       priceCents: p.priceCents,
       guestCapacity: p.guestCapacity ?? null,
       inclusions: parseJsonArray(p.inclusions),
+      inclusionsAr: parseJsonArray(p.inclusionsAr),
     })),
     services: (hall.services ?? []).map((s: any) => ({
       id: s.id,
       name: s.name,
+      nameAr: s.nameAr ?? null,
       priceCents: s.priceCents,
       unit: s.unit,
     })),
     offers: (hall.offers ?? []).map((o: any) => ({
       id: o.id,
       title: o.title,
+      titleAr: o.titleAr ?? null,
       discountPercent: o.discountPercent,
       endsAt: o.endsAt,
     })),
@@ -203,6 +224,21 @@ export async function searchPublicHalls(
   return { items: slice.map(toPublicHall), total, page, pageSize };
 }
 
+/** Hero numbers for the landing page: live halls, live businesses, cities. */
+export async function publicStats(): Promise<{ halls: number; tenants: number; cities: number }> {
+  const halls = await prisma.hall.findMany({
+    where: { status: 'published', tenant: { status: 'approved' } },
+    include: PUBLIC_HALL_INCLUDE,
+  });
+  const now = new Date();
+  const live = halls.filter((hall) => publicEligible(hall, now));
+  return {
+    halls: live.length,
+    tenants: new Set(live.map((hall) => hall.tenantId)).size,
+    cities: new Set(live.map((hall) => hall.city.trim().toLowerCase())).size,
+  };
+}
+
 export async function getPublicHall(hallId: string): Promise<PublicHall | null> {
   const hall = await prisma.hall.findFirst({
     where: { id: hallId, status: 'published', tenant: { status: 'approved' } },
@@ -266,7 +302,13 @@ export async function adminAnalytics() {
       (sum, s) => sum + (s.period === 'annual' ? Math.round(plan.annualPriceCents / 12) : plan.monthlyPriceCents),
       0,
     );
-    return { code: plan.code, name: plan.name, subscribers: subs.length, mrrCents };
+    return {
+      code: plan.code,
+      name: plan.name,
+      nameAr: plan.nameAr ?? null,
+      subscribers: subs.length,
+      mrrCents,
+    };
   });
 
   return {

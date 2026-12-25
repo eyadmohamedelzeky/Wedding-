@@ -44,6 +44,7 @@ async function main() {
   const planData = [
     {
       code: 'free_trial',
+      nameAr: 'التجربة المجانية',
       name: 'Free trial',
       monthlyPriceCents: 0,
       annualPriceCents: 0,
@@ -55,6 +56,7 @@ async function main() {
     },
     {
       code: 'basic',
+      nameAr: 'الأساسية',
       name: 'Basic',
       monthlyPriceCents: 99000,
       annualPriceCents: 990000,
@@ -66,6 +68,7 @@ async function main() {
     },
     {
       code: 'professional',
+      nameAr: 'الاحترافية',
       name: 'Professional',
       monthlyPriceCents: 249000,
       annualPriceCents: 2490000,
@@ -85,6 +88,7 @@ async function main() {
     },
     {
       code: 'enterprise',
+      nameAr: 'المؤسسية',
       name: 'Enterprise',
       monthlyPriceCents: 599000,
       annualPriceCents: 5990000,
@@ -141,11 +145,13 @@ async function main() {
   const nile = await prisma.tenant.create({
     data: {
       name: 'Nile Grand Halls',
+      nameAr: 'قاعات النيل الكبرى',
       slug: 'nile-grand-halls',
       status: 'approved',
       contactEmail: 'owner@nilegrand.test',
       contactPhone: '+201000000001',
       city: 'Cairo',
+      cityAr: 'القاهرة',
       approvedAt: at(-60),
       commissionRate: 0.07,
       branding: JSON.stringify({ primaryColor: '#7c3aed', logoUrl: null, tagline: 'Riverside weddings since 1998' }),
@@ -172,10 +178,12 @@ async function main() {
   const royal = await prisma.tenant.create({
     data: {
       name: 'Royal Gardens Events',
+      nameAr: 'حدائق رويال للمناسبات',
       slug: 'royal-gardens-events',
       status: 'approved',
       contactEmail: 'owner@royalgardens.test',
       city: 'Giza',
+      cityAr: 'الجيزة',
       approvedAt: at(-30),
       commissionRate: 0.05,
       memberships: {
@@ -199,10 +207,12 @@ async function main() {
   const delta = await prisma.tenant.create({
     data: {
       name: 'Delta Celebration House',
+      nameAr: 'بيت الاحتفالات بالدلتا',
       slug: 'delta-celebration-house',
       status: 'approved',
       contactEmail: 'owner@deltahouse.test',
       city: 'Mansoura',
+      cityAr: 'المنصورة',
       approvedAt: at(-90),
       commissionRate: 0.1,
       memberships: { create: [{ userId: owner3.id, role: 'tenant_owner' }] },
@@ -221,10 +231,12 @@ async function main() {
   const sunset = await prisma.tenant.create({
     data: {
       name: 'Sunset Venues',
+      nameAr: 'قاعات الغروب',
       slug: 'sunset-venues',
       status: 'pending',
       contactEmail: 'hello@sunsetvenues.test',
       city: 'Alexandria',
+      cityAr: 'الإسكندرية',
       subscriptions: {
         create: {
           planId: plans.free_trial,
@@ -241,10 +253,12 @@ async function main() {
   const oldPalace = await prisma.tenant.create({
     data: {
       name: 'Old Palace Weddings',
+      nameAr: 'أفراح القصر القديم',
       slug: 'old-palace-weddings',
       status: 'suspended',
       contactEmail: 'hello@oldpalace.test',
       city: 'Cairo',
+      cityAr: 'القاهرة',
       approvedAt: at(-200),
       subscriptions: {
         create: {
@@ -261,10 +275,12 @@ async function main() {
   const alexSea = await prisma.tenant.create({
     data: {
       name: 'Alexandria Sea Halls',
+      nameAr: 'قاعات البحر بالإسكندرية',
       slug: 'alexandria-sea-halls',
       status: 'approved',
       contactEmail: 'hello@seahalls.test',
       city: 'Alexandria',
+      cityAr: 'الإسكندرية',
       approvedAt: at(-120),
       subscriptions: {
         create: {
@@ -283,100 +299,128 @@ async function main() {
     data: {
       tenantId: nile.id,
       name: 'Nile Terrace',
+      nameAr: 'تراس النيل',
+      descriptionAr: 'تراس مفتوح على النيل مع سرادق زجاجي.',
+      addressAr: '٢٦ كورنيش النيل',
       slug: 'nile-terrace',
       description: 'Open-air terrace on the Nile with a glass marquee.',
       city: 'Cairo',
+      cityAr: 'القاهرة',
       address: '26 Corniche El Nil',
       capacity: 400,
       basePriceCents: 4500000,
       status: 'published',
       amenities: JSON.stringify(['Nile view', 'Outdoor terrace', 'Valet parking', 'Bridal suite']),
+      amenitiesAr: JSON.stringify(['إطلالة على النيل','تراس خارجي','باركنج مع خدمة صف السيارات','غرفة للعروس']),
     },
   });
   const nileHall2 = await prisma.hall.create({
     data: {
       tenantId: nile.id,
       name: 'Grand Ballroom',
+      nameAr: 'القاعة الكبرى',
+      descriptionAr: 'قاعة داخلية للأفراح الكبيرة.',
       slug: 'grand-ballroom',
       description: 'Indoor ballroom for large weddings.',
       city: 'Cairo',
+      cityAr: 'القاهرة',
       capacity: 800,
       basePriceCents: 6500000,
       status: 'published',
       amenities: JSON.stringify(['Air conditioned', 'Stage', 'Valet parking']),
+      amenitiesAr: JSON.stringify(['تكييف مركزي','مسرح','باركنج مع خدمة صف السيارات']),
     },
   });
   const royalHall = await prisma.hall.create({
     data: {
       tenantId: royal.id,
       name: 'Royal Garden',
+      nameAr: 'الحديقة الملكية',
+      descriptionAr: 'حديقة بنافورة وعرش نباتي.',
       slug: 'royal-garden',
       description: 'Garden venue with fountain and pergola.',
       city: 'Giza',
+      cityAr: 'الجيزة',
       capacity: 250,
       basePriceCents: 2800000,
       status: 'published',
       amenities: JSON.stringify(['Garden', 'Fountain', 'Parking']),
+      amenitiesAr: JSON.stringify(['حديقة','نافورة','باركنج']),
     },
   });
   const deltaHall1 = await prisma.hall.create({
     data: {
       tenantId: delta.id,
       name: 'Delta Nile Hall',
+      nameAr: 'قاعة دلتا النيل',
       slug: 'delta-nile-hall',
       city: 'Mansoura',
+      cityAr: 'المنصورة',
       capacity: 500,
       basePriceCents: 3200000,
       status: 'published',
       amenities: JSON.stringify(['Nile view', 'Air conditioned']),
+      amenitiesAr: JSON.stringify(['إطلالة على النيل','تكييف']),
     },
   });
   const deltaHall2 = await prisma.hall.create({
     data: {
       tenantId: delta.id,
       name: 'Delta Garden',
+      nameAr: 'حديقة دلتا',
       slug: 'delta-garden',
       city: 'Mansoura',
+      cityAr: 'المنصورة',
       capacity: 300,
       basePriceCents: 1900000,
       status: 'draft',
       amenities: JSON.stringify(['Garden']),
+      amenitiesAr: JSON.stringify(['حديقة']),
     },
   });
   await prisma.hall.create({
     data: {
       tenantId: sunset.id,
       name: 'Sunset Roof',
+      nameAr: 'سطح الغروب',
       slug: 'sunset-roof',
       city: 'Alexandria',
+      cityAr: 'الإسكندرية',
       capacity: 180,
       basePriceCents: 1500000,
       status: 'draft',
       amenities: JSON.stringify(['Sea view']),
+      amenitiesAr: JSON.stringify(['إطلالة على البحر']),
     },
   });
   const oldPalaceHall = await prisma.hall.create({
     data: {
       tenantId: oldPalace.id,
       name: 'Old Palace Ballroom',
+      nameAr: 'قاعة القصر القديم',
       slug: 'old-palace-ballroom',
       city: 'Cairo',
+      cityAr: 'القاهرة',
       capacity: 600,
       basePriceCents: 5200000,
       status: 'published',
       amenities: JSON.stringify(['Historic building']),
+      amenitiesAr: JSON.stringify(['مبنى تاريخي']),
     },
   });
   const seaHall = await prisma.hall.create({
     data: {
       tenantId: alexSea.id,
       name: 'Sea Breeze Hall',
+      nameAr: 'قاعة نسيم البحر',
       slug: 'sea-breeze-hall',
       city: 'Alexandria',
+      cityAr: 'الإسكندرية',
       capacity: 350,
       basePriceCents: 3000000,
       status: 'published',
       amenities: JSON.stringify(['Sea view']),
+      amenitiesAr: JSON.stringify(['إطلالة على البحر']),
     },
   });
 
@@ -387,57 +431,72 @@ async function main() {
         tenantId: nile.id,
         hallId: nileHall1.id,
         name: 'Golden package',
+        nameAr: 'الباقة الذهبية',
+        descriptionAr: 'عشاء وديكور ودي جي.',
         description: 'Dinner, decoration and DJ.',
         priceCents: 5200000,
         guestCapacity: 400,
         inclusions: JSON.stringify(['Dinner buffet', 'Decoration', 'DJ', 'Photographer 4h']),
+        inclusionsAr: JSON.stringify(['عشاء بوفيه','ديكور','دي جي','مصور ٤ ساعات']),
       },
       {
         tenantId: nile.id,
         hallId: nileHall1.id,
         name: 'Platinum package',
+        nameAr: 'الباقة البلاتينية',
+        descriptionAr: 'كل ما في الذهبية مع فرقة موسيقية.',
         description: 'Everything in Golden plus live band.',
         priceCents: 7200000,
         guestCapacity: 400,
         inclusions: JSON.stringify(['Dinner buffet', 'Premium decoration', 'Live band', 'Photographer 8h']),
+        inclusionsAr: JSON.stringify(['عشاء بوفيه','ديكور فاخر','فرقة موسيقية','مصور ٨ ساعات']),
       },
       {
         tenantId: nile.id,
         hallId: nileHall2.id,
         name: 'Ballroom classic',
+        nameAr: 'الباقة الكلاسيكية',
+        descriptionAr: 'استقبال داخلي مع ضيافة.',
         description: 'Indoor reception with catering.',
         priceCents: 7000000,
         guestCapacity: 800,
         inclusions: JSON.stringify(['Catering', 'Stage design', 'Lighting']),
+        inclusionsAr: JSON.stringify(['ضيافة','تصميم مسرح','إضاءة']),
       },
       {
         tenantId: royal.id,
         hallId: royalHall.id,
         name: 'Garden day',
+        nameAr: 'يوم الحديقة',
+        descriptionAr: 'فرح نهاري في الحديقة.',
         description: 'Daytime garden wedding.',
         priceCents: 3100000,
         guestCapacity: 250,
         inclusions: JSON.stringify(['Garden setup', 'Buffet', 'Parking']),
+        inclusionsAr: JSON.stringify(['تجهيز الحديقة','بوفيه','باركنج']),
       },
       {
         tenantId: delta.id,
         hallId: deltaHall1.id,
         name: 'Delta signature',
+        nameAr: 'باقة دلتا المميزة',
+        descriptionAr: 'خدمة كاملة للفرح.',
         description: 'Full-service wedding.',
         priceCents: 3600000,
         guestCapacity: 500,
         inclusions: JSON.stringify(['Catering', 'Decoration', 'Photo']),
+        inclusionsAr: JSON.stringify(['ضيافة','ديكور','تصوير']),
       },
     ],
   });
 
   await prisma.service.createMany({
     data: [
-      { tenantId: nile.id, hallId: nileHall1.id, name: 'Extra hour', priceCents: 250000, unit: 'per_hour' },
-      { tenantId: nile.id, hallId: null, name: 'Fireworks show', priceCents: 900000, unit: 'per_event' },
-      { tenantId: nile.id, hallId: nileHall1.id, name: 'Welcome drinks', priceCents: 15000, unit: 'per_guest' },
-      { tenantId: royal.id, hallId: royalHall.id, name: 'Floral arch', priceCents: 350000, unit: 'per_event' },
-      { tenantId: delta.id, hallId: deltaHall1.id, name: 'Bridal car', priceCents: 200000, unit: 'per_event' },
+      { tenantId: nile.id, hallId: nileHall1.id, name: 'Extra hour', nameAr: 'ساعة إضافية', priceCents: 250000, unit: 'per_hour' },
+      { tenantId: nile.id, hallId: null, name: 'Fireworks show', nameAr: 'عرض ألعاب نارية', priceCents: 900000, unit: 'per_event' },
+      { tenantId: nile.id, hallId: nileHall1.id, name: 'Welcome drinks', nameAr: 'مشروبات ترحيبية', priceCents: 15000, unit: 'per_guest' },
+      { tenantId: royal.id, hallId: royalHall.id, name: 'Floral arch', nameAr: 'قوس زهور', priceCents: 350000, unit: 'per_event' },
+      { tenantId: delta.id, hallId: deltaHall1.id, name: 'Bridal car', nameAr: 'سيارة العروس', priceCents: 200000, unit: 'per_event' },
     ],
   });
 
@@ -446,7 +505,9 @@ async function main() {
       tenantId: nile.id,
       hallId: nileHall1.id,
       title: 'Early summer discount',
+      titleAr: 'خصم بداية الصيف',
       description: '10% off June events.',
+      descriptionAr: 'خصم ١٠٪ على مناسبات يونيو.',
       discountPercent: 10,
       startsAt: at(-5),
       endsAt: at(60),
@@ -458,7 +519,9 @@ async function main() {
       tenantId: delta.id,
       hallId: null,
       title: 'Weekday offer',
+      titleAr: 'عرض أيام الأسبوع',
       description: '15% off Sunday to Wednesday events.',
+      descriptionAr: 'خصم ١٥٪ على مناسبات الأحد إلى الأربعاء.',
       discountPercent: 15,
       startsAt: at(-10),
       endsAt: at(40),

@@ -130,6 +130,14 @@ export async function buildWorld() {
     });
 
   const aHall1 = await hall(tenantA.id, 'Alpha Main Hall', 'alpha-main', 'published', 300, 1000000);
+  await prisma.hall.update({
+    where: { id: aHall1.id },
+    data: { nameAr: 'قاعة ألفا الرئيسية', cityAr: 'القاهرة', descriptionAr: 'قاعة كبيرة للاختبار.' },
+  });
+  await prisma.tenant.update({
+    where: { id: tenantA.id },
+    data: { nameAr: 'قاعات ألفا', cityAr: 'القاهرة' },
+  });
   const aHall2 = await hall(tenantA.id, 'Alpha Small Hall', 'alpha-small', 'draft', 100, 500000);
   const bHall1 = await hall(tenantB.id, 'Beta Grand Hall', 'beta-grand', 'published', 500, 2000000, 'Alexandria');
   const pendingHall = await hall(tenantPending.id, 'Pending Hall', 'pending-hall', 'published', 200, 800000);
@@ -142,8 +150,10 @@ export async function buildWorld() {
       tenantId: tenantA.id,
       hallId: aHall1.id,
       name: 'Alpha Gold',
+      nameAr: 'ألفا الذهبية',
       priceCents: 1200000,
       inclusions: JSON.stringify(['dinner']),
+      inclusionsAr: JSON.stringify(['عشاء']),
     },
   });
   const bPackage = await prisma.package.create({
@@ -210,7 +220,19 @@ export async function buildWorld() {
     },
   });
 
+  const aInvite = await prisma.employeeInvite.create({
+    data: {
+      tenantId: tenantA.id,
+      email: 'invited@test.local',
+      role: 'tenant_staff',
+      token: 'test-invite-token-alpha',
+      invitedByUserId: ownerA.id,
+      expiresAt: at(7),
+    },
+  });
+
   return {
+    invite: aInvite,
     plans: { freeTrial, basic, professional, enterprise },
     users: { admin, ownerA, manager, staffA, ownerB, customer, ownerPending, ownerExpired },
     tenants: { a: tenantA, b: tenantB, pending: tenantPending, suspended: tenantSuspended, expired: tenantExpired, basic: tenantBasic },

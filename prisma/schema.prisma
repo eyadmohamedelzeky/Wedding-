@@ -20,6 +20,8 @@ model Plan {
   id                String   @id @default(cuid())
   code              String   @unique // free_trial | basic | professional | enterprise
   name              String
+  /// Arabic display name (falls back to `name` when empty)
+  nameAr            String?
   monthlyPriceCents Int
   annualPriceCents  Int
   trialDays         Int      @default(0)
@@ -54,12 +56,14 @@ model User {
 model Tenant {
   id             String    @id @default(cuid())
   name           String
+  nameAr         String?
   slug           String    @unique
   /// pending | approved | suspended | rejected
   status         String    @default("pending")
   contactEmail   String
   contactPhone   String?
   city           String?
+  cityAr         String?
   /// JSON { primaryColor, logoUrl, tagline }
   branding       String    @default("{}")
   /// JSON { currency, locale, timezone, bookingLeadDays, cancellationPolicy }
@@ -109,16 +113,21 @@ model Hall {
   id             String   @id @default(cuid())
   tenantId       String
   name           String
+  nameAr         String?
   slug           String
   description    String   @default("")
+  descriptionAr  String?
   city           String
+  cityAr         String?
   address        String   @default("")
+  addressAr      String?
   capacity       Int
   basePriceCents Int
   /// draft | published | hidden
   status         String   @default("draft")
-  /// JSON array of amenity strings
+  /// JSON array of amenity strings (English + Arabic)
   amenities      String   @default("[]")
+  amenitiesAr    String   @default("[]")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -135,20 +144,23 @@ model Hall {
 }
 
 model Package {
-  id          String   @id @default(cuid())
-  tenantId    String
-  hallId      String
-  name        String
-  description String   @default("")
-  priceCents  Int
+  id            String   @id @default(cuid())
+  tenantId      String
+  hallId        String
+  name          String
+  nameAr        String?
+  description   String   @default("")
+  descriptionAr String?
+  priceCents    Int
   guestCapacity Int?
-  /// JSON array of inclusion strings
-  inclusions  String   @default("[]")
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  /// JSON array of inclusion strings (English + Arabic)
+  inclusions    String   @default("[]")
+  inclusionsAr  String   @default("[]")
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
 
-  tenant Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  hall   Hall     @relation(fields: [hallId], references: [id], onDelete: Cascade)
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  hall     Hall      @relation(fields: [hallId], references: [id], onDelete: Cascade)
   bookings Booking[]
 
   @@index([tenantId, hallId])
@@ -160,6 +172,7 @@ model Service {
   tenantId    String
   hallId      String?
   name        String
+  nameAr      String?
   description String   @default("")
   priceCents  Int
   /// per_event | per_guest | per_hour
@@ -179,7 +192,9 @@ model Offer {
   tenantId        String
   hallId          String?
   title           String
+  titleAr         String?
   description     String   @default("")
+  descriptionAr   String?
   discountPercent Int      @default(0)
   startsAt        DateTime
   endsAt          DateTime
@@ -214,22 +229,22 @@ model Customer {
 }
 
 model Booking {
-  id          String   @id @default(cuid())
-  tenantId    String
-  hallId      String
-  customerId  String
-  userId      String?
-  packageId   String?
-  eventDate   DateTime
-  guestCount  Int
-  totalCents  Int
+  id         String   @id @default(cuid())
+  tenantId   String
+  hallId     String
+  customerId String
+  userId     String?
+  packageId  String?
+  eventDate  DateTime
+  guestCount Int
+  totalCents Int
   /// pending | confirmed | cancelled | completed
-  status      String   @default("pending")
+  status     String   @default("pending")
   /// public | dashboard
-  source      String   @default("public")
-  notes       String   @default("")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  source     String   @default("public")
+  notes      String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   hall     Hall     @relation(fields: [hallId], references: [id], onDelete: Cascade)

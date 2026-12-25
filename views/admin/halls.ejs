@@ -1,14 +1,44 @@
-<%- include('../partials/head', { title: 'All halls' }) %>
-<p class="muted"><a href="/admin">← Super admin</a></p>
-<h1>All halls (<%= halls.length %>)</h1>
-<table>
-  <tr><th>Hall</th><th>Business</th><th>City</th><th>Capacity</th><th>Price</th><th>Status</th></tr>
-  <% halls.forEach(function(h){ %>
-    <tr>
-      <td><%= h.name %></td>
-      <td><a href="/admin/tenants/<%= h.tenant.id %>"><%= h.tenant.name %></a> <span class="pill"><%= h.tenant.status %></span></td>
-      <td><%= h.city %></td><td><%= h.capacity %></td><td><%= money(h.basePriceCents) %></td><td><%= h.status %></td>
-    </tr>
-  <% }) %>
-</table>
-<%- include('../partials/foot') %>
+<%- include('../partials/app-head', { title: t('admin.halls.title') }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('admin.halls.title') %></h1>
+    <p class="page-head__sub"><%= t('admin.halls.sub') %></p>
+  </div>
+  <span class="badge"><%= fmt.num(halls.length) %></span>
+</div>
+<% if (halls.length === 0) { %>
+  <div class="empty"><div class="empty__icon"><%- icon('building') %></div><div class="empty__title"><%= t('admin.empty') %></div></div>
+<% } else { %>
+  <div class="card card--flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('dash.halls.form.name') %></th>
+            <th><%= t('admin.tenants.business') %></th>
+            <th><%= t('common.city') %></th>
+            <th><%= t('common.capacity') %></th>
+            <th><%= t('common.price') %></th>
+            <th><%= t('common.status') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% halls.forEach(function(hall) { %>
+            <tr>
+              <td class="table__primary"><%= L.name(hall) %></td>
+              <td>
+                <a href="/admin/tenants/<%= hall.tenant.id %>"><%= L.name(hall.tenant) %></a>
+                <span class="badge <%= badgeClass(hall.tenant.status) %>"><%= t('status.' + hall.tenant.status) %></span>
+              </td>
+              <td><%= L.city(hall) %></td>
+              <td><%= fmt.num(hall.capacity) %></td>
+              <td class="nowrap"><%= fmt.money(hall.basePriceCents) %></td>
+              <td><span class="badge <%= badgeClass(hall.status) %>"><%= t('status.' + hall.status) %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+<%- include('../partials/app-foot') %>

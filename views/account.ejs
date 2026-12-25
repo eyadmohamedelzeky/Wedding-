@@ -1,21 +1,52 @@
-<%- include('partials/head', { title: 'My bookings' }) %>
-<h1>My bookings</h1>
-<p class="lede">Every booking you made, across every business you booked with.</p>
-<% if (bookings.length === 0) { %>
-  <p class="muted">No bookings yet. <a href="/">Browse halls</a>.</p>
-<% } else { %>
-<table>
-  <tr><th>Hall</th><th>Business</th><th>Date</th><th>Guests</th><th>Total</th><th>Status</th></tr>
-  <% bookings.forEach(function(b){ %>
-    <tr>
-      <td><%= b.hall.name %><div class="muted"><%= b.hall.city %></div></td>
-      <td><%= b.tenant.name %></td>
-      <td><%= new Date(b.eventDate).toISOString().slice(0,10) %></td>
-      <td><%= b.guestCount %></td>
-      <td><%= money(b.totalCents) %></td>
-      <td><span class="pill <%= b.status === 'confirmed' ? 'ok' : (b.status === 'cancelled' ? 'bad' : 'warn') %>"><%= b.status %></span></td>
-    </tr>
-  <% }) %>
-</table>
-<% } %>
+<%- include('partials/head', { title: t('account.title') }) %>
+<div class="container section">
+  <div class="section__head">
+    <div>
+      <h1 class="section__title"><%= t('account.title') %></h1>
+      <p class="section__sub"><%= t('account.sub') %></p>
+    </div>
+    <a class="btn btn--ghost" href="/"><%= t('common.browseHalls') %></a>
+  </div>
+
+  <% if (bookings.length === 0) { %>
+    <div class="empty">
+      <div class="empty__icon"><%- icon('ticket') %></div>
+      <div class="empty__title"><%= t('account.emptyTitle') %></div>
+      <p><%= t('account.emptyText') %></p>
+      <div style="margin-block-start: var(--s-4)"><a class="btn btn--primary" href="/"><%= t('account.emptyCta') %></a></div>
+    </div>
+  <% } else { %>
+    <div class="card card--flush">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th><%= t('account.table.hall') %></th>
+              <th><%= t('account.table.business') %></th>
+              <th><%= t('account.table.date') %></th>
+              <th><%= t('account.table.guests') %></th>
+              <th><%= t('account.table.total') %></th>
+              <th><%= t('account.table.status') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(function(booking) { %>
+              <tr>
+                <td>
+                  <div class="table__primary"><%= L.name(booking.hall) %></div>
+                  <div class="table__sub"><%= L.city(booking.hall) %></div>
+                </td>
+                <td><%= L.name(booking.tenant) %></td>
+                <td class="nowrap"><%= fmt.date(booking.eventDate) %></td>
+                <td><%= fmt.num(booking.guestCount) %></td>
+                <td class="nowrap"><%= fmt.money(booking.totalCents) %></td>
+                <td><span class="badge <%= badgeClass(booking.status) %>"><%= t('status.' + booking.status) %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>
 <%- include('partials/foot') %>

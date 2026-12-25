@@ -7,7 +7,7 @@ feature gating, and a public catalogue where customers book halls from any busin
 single account.
 
 Node 22 · TypeScript · Express · Prisma · SQLite by default (PostgreSQL supported) ·
-server-rendered admin/dashboard (EJS) · 38 automated tests.
+server-rendered admin/dashboard (EJS) · Arabic + English, full RTL · 54 automated tests.
 
 ---
 
@@ -336,7 +336,7 @@ deletes, role escalation, plan escalation, suspended/pending/expired tenants.
 npm test
 ```
 
-3 files, 38 tests, one command, own SQLite database (`prisma/test.db`, recreated per run — the
+4 files, 54 tests, one command, own SQLite database (`prisma/test.db`, recreated per run — the
 demo database is never touched).
 
 `tests/isolation.test.ts`
@@ -368,6 +368,19 @@ demo database is never touched).
 * pending tenant: hidden and not bookable; after approval: public and bookable
 * suspension hides the tenant and stops bookings; re-activation restores it
 * platform analytics and commission configuration
+
+`tests/i18n.test.ts`
+* both dictionaries expose exactly the same key set (no missing, no extra), and no value is an
+  empty or whitespace-only string
+* every `{placeholder}` in an English string has a matching one in the Arabic string
+* `dirFor('ar') === 'rtl'`, `dirFor('en') === 'ltr'`; an unknown locale falls back to `en`
+* every enum value used in a template (`status.*`, `role.*`, `period.*`, `plan.*`, ...) resolves to
+  real copy in both languages — a typo in a dynamic key fails the suite
+* every rendered page in the page list (public, auth, dashboard, admin) returns 200 in `en` and
+  `ar`, carries an `<html lang dir>` matching the language, and leaks no raw key: no dotted key
+  text and no unreplaced template placeholders in the output
+* the language switch persists: `GET /lang/ar` sets the `whs_lang` cookie, the next request is
+  rendered in Arabic, `/lang/en` switches back, and `?lang=ar` wins over the cookie
 
 ---
 
@@ -404,10 +417,18 @@ src/lib/{errors,tokens,password,json,money,async}.ts
 src/middleware/{auth,tenant,features,error}.ts
 src/services/{booking,onboarding,subscription}.ts
 src/routes/{auth,public,tenant,admin}.ts
+src/i18n/{en,ar}.ts       the two dictionaries (same keys, same placeholders)
+src/i18n/index.ts         translate / translator / dictionaryDiff / dirFor
+src/i18n/format.ts        Intl number, money, date, percent, phone (+ Arabic-Indic digits)
+src/i18n/localize.ts      pick the Arabic column of a row when the locale is ar
+src/middleware/locale.ts  locale resolution, res.locals.t / fmt / L / dir / path
+src/web/icons.ts          inline SVG icon set (directional icons mirror in RTL)
+src/lib/badges.ts         badge colours, brand colour, initials
 src/web/routes.ts         server-rendered pages
 src/http/{schemas,types}.ts
+public/css/app.css        the whole design system (tokens + components), no external assets
 views/                    EJS templates (public, dashboard/, admin/, partials/)
-tests/                    isolation, RBAC, subscriptions + fixtures
+tests/                    isolation, RBAC, subscriptions, i18n + fixtures
 ```
 
 ---
@@ -439,8 +460,19 @@ Being explicit so nothing here is mistaken for finished work:
 * **Audit log has no UI** (API only), and no retention policy.
 * **One process, no queue, no websockets.** Fine for a demo; a real deployment wants a worker for
   emails/reminders.
-* **UI is English-only and minimal** (no RTL/Arabic copy yet), though tenant `settings.locale`
-  exists for it.
+* **The Arabic copy is mine, not a translator's.** It is consistent Modern Standard Arabic aimed
+  at an Egyptian audience, but a native copywriter should read it before a real launch.
+* **Server-rendered UI only.** The design system is CSS + EJS: no JS framework, no client-side
+  routing, no progressive enhancement beyond a few `<details>`/`<select>` behaviours. Menus and
+  filters submit normally, so every page works with JavaScript disabled.
+* **Charts are tables and bars.** Analytics shows counts, GMV and MRR in tables plus a CSS bar
+  meter. There is no chart library and no time series.
+* **The imagery is CSS gradients and inline SVG.** Hall cards get a deterministic pattern derived
+  from the hall name; there are no photos, no upload pipeline and no `<img>` for demo content.
+* **Fonts are system stacks** (`system-ui` / `Segoe UI` / `Noto` fallbacks), chosen so Arabic and
+  Latin share metrics without a webfont request. A brand font would have to be self-hosted.
+* **Tenant `settings.locale` is not wired to anything** — the visitor's language switch is
+  per-browser (cookie), not per-tenant.
 * **No Docker/compose file.**
 
 ### For the Flutter client (phase 2)
@@ -451,3 +483,90 @@ The API is designed to be consumed as-is: JSON in/out, `Authorization: Bearer <t
 customers. Every route is in `/api/openapi.json`, so a client can be generated. Errors are always
 `{ "error": { "code", "message", "details" } }` with a stable `code` to branch on
 (`PLAN_LIMIT_REACHED`, `PERMISSION_DENIED`, `DATE_UNAVAILABLE`, `NOT_FOUND`, …).
+
+---
+
+## 11. Bilingual UI, RTL and the design system
+
+The whole server-rendered UI exists in English and Arabic, with a real right-to-left layout rather
+than a translated overlay on an LTR page.
+
+### Language resolution
+
+`src/middleware/locale.ts` resolves the locale on every request, in this order:
+
+1. `?lang=ar|en` on the URL (a link can force a language, and tests can pin one)
+2. the `whs_lang` cookie set by `GET /lang/:locale` (1 year, `sameSite=lax`)
+3. `Accept-Language`
+4. `en`
+
+It then exposes to every template: `locale`, `dir`, `t(key, vars)`, `fmt` (`num`, `money`, `date`,
+`percent`, `phone`), `L` (row helpers that pick the Arabic column when the locale is `ar`),
+`icon()`, `badgeClass()`, `brandColor()`, `initials()`, `langPath()` (the current URL in the other
+language), and `ok`/`err` flash text resolved from dictionary keys.
+
+The switcher in `views/partials/lang.ejs` is a two-item control (English / العربية) present in the
+public header, the auth screens and the dashboard top bar. It is a link, so it works without
+JavaScript and keeps you on the same page after switching.
+
+### One translation layer
+
+* All copy lives in `src/i18n/en.ts` and `src/i18n/ar.ts` — 449 keys each, same names, same
+  `{placeholder}` names. Templates only call `t('some.key')`; there are no English sentences left
+  in the EJS files.
+* Flash messages travel as dictionary keys, not sentences: a redirect carries `?ok=booking.created`
+  or `?err=plan.limitReached&arg=3`, and the middleware turns that into words in the visitor's
+  language. `~` escapes a literal message.
+* Dynamic keys built at runtime (`t('status.' + booking.status)`) are covered by a test that walks
+  every enum value, so a renamed status cannot silently render as `status.foo`.
+* Seed content is bilingual too: tenants, halls, packages, services, offers, plans and cities carry
+  `nameAr` / `descriptionAr` / `cityAr` / `addressAr` / `amenitiesAr` / `inclusionsAr` / `titleAr`
+  columns, and `L.hallName(row)` picks the right one. Switch to Arabic and the demo data is Arabic,
+  not English inside an Arabic frame.
+* Numbers, money, dates and percents go through `Intl` with the `ar-EG` tag, so Arabic pages show
+  Arabic-Indic digits (`٤٦٬٨٠٠ ج.م`), Arabic month names and Arabic date order. Phones are
+  formatted per locale.
+
+### RTL mechanics
+
+* `<html lang="ar" dir="rtl">` on every page, set from the locale, so the browser does the text and
+  flow work.
+* The stylesheet uses **logical properties only** — `margin-inline-start`, `padding-block`,
+  `inset-inline-end`, `border-inline-start`, `text-align: start`. There is no physical `left` or
+  `right` in `public/css/app.css`, so one stylesheet serves both directions.
+* Icons that point somewhere (arrows, chevrons, back, next) render through
+  `icon('arrow-right', { directional: true })`, which adds `.icon--directional`, mirrored in RTL
+  with `transform: scaleX(-1)`. Icons that do not point (a hall, a ticket, a settings gear) are
+  not mirrored, because mirroring them would be wrong.
+* Progress meters, bar meters and the brand mark fill from `inline-start`, so they read correctly
+  in both directions.
+
+### Design system
+
+One file, `public/css/app.css` (~600 lines), no build step, no external requests:
+
+* **Tokens** — a colour ramp (brand violet, success/warn/danger/info), a 4px spacing scale, radii,
+  three shadow levels, a type scale, and a dark sidebar palette. Everything else builds on them.
+* **Components** — buttons (primary/secondary/ghost/danger, sizes, with-icon), inputs, selects,
+  labels, hints and field errors, cards, stat cards, tables with a scroll wrapper, badges, alerts,
+  empty states, pagination, tabs, `<details>` disclosures, avatar chips, the public site header,
+  hero, filter bar, hall cards and plan cards, the app shell (sidebar + top bar + content), and
+  the split auth layout.
+* **Responsive** — breakpoints at 1100/960/700/520px. The dashboard sidebar becomes a sticky top
+  bar with a scrollable nav row; the public hero drops its artwork; tables scroll inside their
+  card; stat cards go 4 → 2 → 1 across.
+* **No external requests** — no webfonts, no CDN, no stock photos, no tracking pixels. The only
+  images are inline SVG icons and CSS gradients, so the app works offline.
+
+### Pages covered
+
+Public: home/catalogue (filters and pagination), hall detail, plans, login, register, error.
+Tenant dashboard: business picker, overview, halls list, hall editor, bookings, customers,
+employees, settings (branding + booking policy), analytics. Admin: platform overview, all halls,
+all bookings, plans, business detail (approve/suspend, commission, plan assignment, team, halls).
+Account: customer bookings. Plus onboarding, pending-approval and invite-acceptance screens.
+
+### Adding a language
+
+Copy `src/i18n/en.ts`, translate the values, register the locale in `src/i18n/index.ts` (`LOCALES`,
+`dirFor`), and add it to the switcher. The dictionary-parity test lists the keys you missed.

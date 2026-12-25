@@ -1,10 +1,21 @@
-<%- include('partials/head', { title: 'Join team' }) %>
-<h1>Join <%= invite.tenant.name %></h1>
-<p class="lede">You were invited as <strong><%= invite.role.replace('tenant_','') %></strong> (<%= invite.email %>).</p>
-<% if (typeof error !== 'undefined' && error) { %><div class="flash err"><%= error %></div><% } %>
-<form class="card" method="post" action="/invite/<%= invite.token %>" style="max-width:420px">
-  <label>Your name</label><input name="name" />
-  <label>Choose a password (8+ characters)</label><input name="password" type="password" minlength="8" required />
-  <div style="margin-top:14px"><button type="submit">Accept invite</button></div>
+<%- include('partials/auth-head', { title: t('invite.title', { tenant: L.name(invite.tenant) }) }) %>
+<div class="auth-card__head">
+  <h1 class="auth-card__title" style="font-size: var(--fs-xl)"><%= t('invite.title', { tenant: L.name(invite.tenant) }) %></h1>
+  <p class="auth-card__sub"><%= t('invite.sub', { role: t('role.' + invite.role), email: invite.email }) %></p>
+</div>
+<% if (errorKey) { %>
+  <div class="alert alert--err" role="alert" style="margin-block-end: var(--s-4)"><%- icon('alert') %><div class="alert__body"><%= resolveText(errorKey) %></div></div>
+<% } %>
+<form class="card card--pad stack-sm" method="post" action="/invite/<%= invite.token %>">
+  <div class="field">
+    <label class="label" for="name"><%= t('invite.name') %> <span class="label__opt">(<%= t('common.optional') %>)</span></label>
+    <input class="input" id="name" name="name" autocomplete="name" />
+  </div>
+  <div class="field">
+    <label class="label" for="password"><%= t('invite.password') %></label>
+    <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+    <span class="hint"><%= t('invite.passwordHint') %></span>
+  </div>
+  <button class="btn btn--primary btn--block" type="submit"><%- icon('check') %><span><%= t('invite.submit') %></span></button>
 </form>
-<%- include('partials/foot') %>
+<%- include('partials/auth-foot') %>

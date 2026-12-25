@@ -1,5 +1,19 @@
-<%- include('partials/head', { title: 'Error ' + status }) %>
-<h1><%= status %></h1>
-<p class="lede"><%= message %></p>
-<p><a class="btn" href="/">Back to the catalogue</a></p>
+<%- include('partials/head', { title: t(titleKey) }) %>
+<div class="container section">
+  <div class="card card--pad" style="max-width: 620px; margin-inline: auto; text-align: center">
+    <div class="empty__icon" style="margin-inline: auto"><%- icon('alert') %></div>
+    <h1><%= t(titleKey) %></h1>
+    <% if (typeof textKey !== 'undefined' && textKey) { %>
+      <p class="muted" style="margin-block-start: var(--s-2)"><%= t(textKey) %></p>
+    <% } %>
+    <% if (typeof code !== 'undefined' && code) { %>
+      <p style="margin-block-start: var(--s-3)"><span class="badge badge--bad"><%= code %></span></p>
+    <% } %>
+    <p class="muted small" style="margin-block-start: var(--s-3)">HTTP <%= fmt.num(status) %></p>
+    <div class="cluster" style="justify-content: center; margin-block-start: var(--s-5)">
+      <a class="btn btn--primary" href="/"><%= t('common.home') %></a>
+      <a class="btn btn--ghost" href="/dashboard"><%= t('common.dashboard') %></a>
+    </div>
+  </div>
+</div>
 <%- include('partials/foot') %>

@@ -1,75 +1,133 @@
-<%- include('../partials/head', { title: 'Super admin' }) %>
-<div class="between">
+<%- include('../partials/app-head', { title: t('admin.title') }) %>
+<div class="page-head">
   <div>
-    <h1>Platform overview</h1>
-    <p class="lede">Every tenant, every hall, every booking on the platform.</p>
+    <h1 class="page-head__title"><%= t('admin.title') %></h1>
+    <p class="page-head__sub"><%= t('admin.sub') %></p>
   </div>
-  <nav><a href="/admin/halls">All halls</a><a href="/admin/bookings">All bookings</a><a href="/admin/plans">Plans</a></nav>
+  <div class="cluster">
+    <a class="btn btn--ghost btn--sm" href="/admin/halls"><%= t('admin.nav.halls') %></a>
+    <a class="btn btn--ghost btn--sm" href="/admin/bookings"><%= t('admin.nav.bookings') %></a>
+    <a class="btn btn--ghost btn--sm" href="/admin/plans"><%= t('admin.nav.plans') %></a>
+  </div>
 </div>
 
-<div class="grid">
-  <div class="card"><div class="muted">Tenants</div><div class="stat"><%= analytics.tenants.total %></div>
-    <div class="muted"><%= analytics.tenants.byStatus.approved %> approved · <%= analytics.tenants.byStatus.pending %> pending · <%= analytics.tenants.byStatus.suspended %> suspended</div></div>
-  <div class="card"><div class="muted">Halls</div><div class="stat"><%= analytics.halls.total %></div></div>
-  <div class="card"><div class="muted">Bookings</div><div class="stat"><%= analytics.bookings.total %></div>
-    <div class="muted"><%= analytics.bookings.confirmed %> confirmed · <%= analytics.bookings.pending %> pending</div></div>
-  <div class="card"><div class="muted">GMV (confirmed)</div><div class="stat"><%= money(analytics.bookings.gmvCents) %></div></div>
-  <div class="card"><div class="muted">Platform commission</div><div class="stat"><%= money(analytics.bookings.commissionCents) %></div></div>
+<div class="grid grid--stats">
+  <div class="card stat stat--accent">
+    <div class="stat__label"><%= t('admin.stat.tenants') %></div>
+    <div class="stat__value"><%= fmt.num(analytics.tenants.total) %></div>
+    <div class="stat__hint"><%= t('admin.stat.breakdown', {
+      approved: analytics.tenants.byStatus.approved,
+      pending: analytics.tenants.byStatus.pending,
+      suspended: analytics.tenants.byStatus.suspended
+    }) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('admin.stat.halls') %></div>
+    <div class="stat__value"><%= fmt.num(analytics.halls.total) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('admin.stat.bookings') %></div>
+    <div class="stat__value"><%= fmt.num(analytics.bookings.total) %></div>
+    <div class="stat__hint"><%= t('admin.stat.bookingsBreakdown', {
+      confirmed: analytics.bookings.confirmed,
+      pending: analytics.bookings.pending
+    }) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('admin.stat.gmv') %></div>
+    <div class="stat__value"><%= fmt.money(analytics.bookings.gmvCents) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('admin.stat.commission') %></div>
+    <div class="stat__value"><%= fmt.money(analytics.bookings.commissionCents) %></div>
+  </div>
 </div>
 
-<h2>Plans</h2>
-<table>
-  <tr><th>Plan</th><th>Subscribers</th><th>MRR</th></tr>
-  <% analytics.plans.forEach(function(p){ %>
-    <tr><td><%= p.name %> <span class="muted">(<%= p.code %>)</span></td><td><%= p.subscribers %></td><td><%= money(p.mrrCents) %></td></tr>
-  <% }) %>
-</table>
+<h2 style="margin-block-start: var(--s-6)"><%= t('admin.plans.title') %></h2>
+<div class="card card--flush" style="margin-block-start: var(--s-3)">
+  <div class="table-wrap">
+    <table class="table table--compact">
+      <thead>
+        <tr>
+          <th><%= t('common.plan') %></th>
+          <th><%= t('admin.plans.subscribers') %></th>
+          <th><%= t('admin.plans.mrr') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% analytics.plans.forEach(function(plan) { %>
+          <tr>
+            <td class="table__primary"><%= L.planName(plan) %> <span class="table__sub mono"><%= plan.code %></span></td>
+            <td><%= fmt.num(plan.subscribers) %></td>
+            <td><%= fmt.money(plan.mrrCents) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
 
-<h2>Tenants</h2>
-<table>
-  <tr><th>Business</th><th>Status</th><th>Plan</th><th>Halls</th><th>Bookings</th><th>Commission</th><th>Actions</th></tr>
-  <% tenants.forEach(function(t){ %>
-    <% var sub = t.subscriptions.slice().sort(function(a,b){ return new Date(b.currentPeriodEnd) - new Date(a.currentPeriodEnd); })[0]; %>
-    <tr>
-      <td><a href="/admin/tenants/<%= t.id %>"><%= t.name %></a><div class="muted"><%= t.slug %> · <%= t.contactEmail %></div></td>
-      <td><span class="pill <%= t.status === 'approved' ? 'ok' : (t.status === 'suspended' || t.status === 'rejected' ? 'bad' : 'warn') %>"><%= t.status %></span></td>
-      <td><%= sub ? sub.plan.name : 'none' %><div class="muted"><%= sub ? sub.status + ' until ' + new Date(sub.currentPeriodEnd).toISOString().slice(0,10) : '' %></div></td>
-      <td><%= t._count.halls %></td>
-      <td><%= t._count.bookings %></td>
-      <td><%= Math.round(t.commissionRate * 100) %>%</td>
-      <td>
-        <div class="row">
-        <% if (t.status !== 'approved') { %>
-          <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/approve"><button class="btn-sm" type="submit">Approve</button></form>
-        <% } %>
-        <% if (t.status === 'approved') { %>
-          <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/suspend"><button class="btn-ghost btn-sm" type="submit">Suspend</button></form>
-        <% } %>
-        <% if (t.status === 'pending') { %>
-          <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/reject"><button class="btn-ghost btn-sm" type="submit">Reject</button></form>
-        <% } %>
-        </div>
-        <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/commission">
-          <div class="row" style="margin-top:6px">
-            <input name="commissionRate" style="width:70px" value="<%= t.commissionRate %>" />
-            <button class="btn-ghost btn-sm" type="submit">Set fee</button>
-          </div>
-        </form>
-        <form class="inline" method="post" action="/admin/tenants/<%= t.id %>/subscription">
-          <div class="row" style="margin-top:6px">
-            <select name="planCode" style="width:120px">
-              <option value="free_trial">free_trial</option>
-              <option value="basic">basic</option>
-              <option value="professional">professional</option>
-              <option value="enterprise">enterprise</option>
-            </select>
-            <select name="period" style="width:95px"><option value="monthly">monthly</option><option value="annual">annual</option></select>
-            <select name="status" style="width:95px"><option value="active">active</option><option value="expired">expired</option></select>
-            <button class="btn-ghost btn-sm" type="submit">Apply</button>
-          </div>
-        </form>
-      </td>
-    </tr>
-  <% }) %>
-</table>
-<%- include('../partials/foot') %>
+<h2 style="margin-block-start: var(--s-6)"><%= t('admin.tenants.title') %></h2>
+<div class="card card--flush" style="margin-block-start: var(--s-3)">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin.tenants.business') %></th>
+          <th><%= t('common.status') %></th>
+          <th><%= t('common.plan') %></th>
+          <th><%= t('admin.stat.halls') %></th>
+          <th><%= t('admin.stat.bookings') %></th>
+          <th><%= t('common.commission') %></th>
+          <th><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% tenants.forEach(function(tenant) { %>
+          <%
+            var sub = tenant.subscriptions.slice().sort(function (a, b) {
+              return new Date(b.currentPeriodEnd) - new Date(a.currentPeriodEnd);
+            })[0];
+          %>
+          <tr>
+            <td>
+              <a class="table__primary" href="/admin/tenants/<%= tenant.id %>"><%= L.name(tenant) %></a>
+              <div class="table__sub"><%= tenant.slug %> · <%= tenant.contactEmail %></div>
+            </td>
+            <td><span class="badge <%= badgeClass(tenant.status) %>"><%= t('status.' + tenant.status) %></span></td>
+            <td>
+              <div><%= sub ? L.planName(sub.plan) : t('status.none') %></div>
+              <div class="table__sub"><%= sub ? t('status.' + (new Date(sub.currentPeriodEnd) < new Date() ? 'expired' : sub.status)) : '' %></div>
+            </td>
+            <td><%= fmt.num(tenant._count.halls) %></td>
+            <td><%= fmt.num(tenant._count.bookings) %></td>
+            <td><%= fmt.percent(tenant.commissionRate) %></td>
+            <td>
+              <div class="actions-cell">
+                <% if (tenant.status !== 'approved') { %>
+                  <form class="inline-form" method="post" action="/admin/tenants/<%= tenant.id %>/approve">
+                    <button class="btn btn--primary btn--sm" type="submit"><%= t('admin.tenants.approve') %></button>
+                  </form>
+                <% } %>
+                <% if (tenant.status === 'approved') { %>
+                  <form class="inline-form" method="post" action="/admin/tenants/<%= tenant.id %>/suspend">
+                    <button class="btn btn--ghost btn--sm" type="submit"><%= t('admin.tenants.suspend') %></button>
+                  </form>
+                <% } %>
+                <% if (tenant.status === 'pending') { %>
+                  <form class="inline-form" method="post" action="/admin/tenants/<%= tenant.id %>/reject">
+                    <button class="btn btn--danger btn--sm" type="submit"><%= t('admin.tenants.reject') %></button>
+                  </form>
+                <% } %>
+              </div>
+              <div class="actions-cell" style="margin-block-start: 6px">
+                <a class="btn btn--quiet btn--sm" href="/admin/tenants/<%= tenant.id %>"><span><%= t('admin.tenants.manage') %></span><%- icon('arrowRight', 'icon--sm') %></a>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/app-foot') %>

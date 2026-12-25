@@ -1,16 +1,36 @@
-<%- include('../partials/head', { title: 'Choose business' }) %>
-<h1>Your businesses</h1>
-<p class="lede">Pick which tenant you want to manage. Roles are per business.</p>
-<% if (memberships.length === 0) { %>
-  <div class="card"><p>You are not a member of any business yet.</p><a class="btn" href="/onboarding">Register a business</a></div>
-<% } %>
-<div class="grid">
-  <% memberships.forEach(function(m){ %>
-    <div class="card">
-      <h3><%= m.tenant.name %></h3>
-      <div class="muted"><%= m.role %> · <%= m.tenant.status %></div>
-      <div style="margin-top:10px"><a class="btn btn-sm" href="/dashboard?tenant=<%= m.tenantId %>">Open dashboard</a></div>
-    </div>
-  <% }) %>
+<%- include('../partials/app-head', { title: t('dash.pick.title'), shell: 'tenant', ctx: null }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('dash.pick.title') %></h1>
+    <p class="page-head__sub"><%= t('dash.pick.sub') %></p>
+  </div>
 </div>
-<%- include('../partials/foot') %>
+
+<% if (memberships.length === 0) { %>
+  <div class="empty">
+    <div class="empty__icon"><%- icon('building') %></div>
+    <div class="empty__title"><%= t('dash.pick.empty') %></div>
+    <div style="margin-block-start: var(--s-4)"><a class="btn btn--primary" href="/onboarding"><%= t('common.listBusiness') %></a></div>
+  </div>
+<% } else { %>
+  <div class="grid grid--cards">
+    <% memberships.forEach(function(membership) { %>
+      <article class="card card--pad">
+        <div class="between">
+          <div class="cluster">
+            <span class="avatar" style="background: <%= brandColor(membership.tenant) %>; color:#fff"><%= initials(L.name(membership.tenant)) %></span>
+            <div>
+              <div class="strong"><%= L.name(membership.tenant) %></div>
+              <div class="muted"><%= t('role.' + membership.role) %></div>
+            </div>
+          </div>
+          <span class="badge <%= badgeClass(membership.tenant.status) %>"><%= t('status.' + membership.tenant.status) %></span>
+        </div>
+        <div style="margin-block-start: var(--s-4)">
+          <a class="btn btn--primary btn--block" href="/dashboard?tenant=<%= membership.tenantId %>"><span><%= t('dash.pick.open') %></span><%- icon('arrowRight') %></a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('../partials/app-foot') %>

@@ -1,48 +1,219 @@
-<%- include('partials/head', { title: 'Browse wedding halls' }) %>
-<div class="between">
-  <div>
-    <h1>Wedding halls across every partner business</h1>
-    <p class="lede">One catalogue, many independent businesses. Each hall owner manages their own halls, packages, prices and bookings. Customers book any of them with one account.</p>
+<%- include('partials/head', { title: t('home.title') }) %>
+<section class="hero">
+  <div class="container hero__inner">
+    <div>
+      <span class="hero__eyebrow"><%- icon('sparkles', 'icon--sm') %><%= t('home.eyebrow') %></span>
+      <h1 class="hero__title"><%= t('home.title') %></h1>
+      <p class="hero__sub"><%= t('home.sub') %></p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="/onboarding"><span><%= t('home.ctaPrimary') %></span><%- icon('arrowRight') %></a>
+        <a class="btn btn--ghost btn--lg" href="#plans"><%= t('home.ctaSecondary') %></a>
+      </div>
+      <div class="hero__stats">
+        <div>
+          <div class="hero__stat-value"><%= fmt.num(stats.halls) %></div>
+          <div class="hero__stat-label"><%= t('home.statHalls') %></div>
+        </div>
+        <div>
+          <div class="hero__stat-value"><%= fmt.num(stats.tenants) %></div>
+          <div class="hero__stat-label"><%= t('home.statBusinesses') %></div>
+        </div>
+        <div>
+          <div class="hero__stat-value"><%= fmt.num(stats.cities) %></div>
+          <div class="hero__stat-label"><%= t('home.statCities') %></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <div class="invite">
+        <svg class="invite__ring" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="25" cy="39" r="15" /><circle cx="39" cy="39" r="15" /><path d="M32 17l4 6h-8l4-6Z" />
+        </svg>
+        <div class="invite__title"><%= t('home.invite.title') %></div>
+        <div class="invite__rule"></div>
+        <div class="invite__meta"><%= t('home.invite.meta') %></div>
+      </div>
+    </div>
   </div>
-  <a class="btn" href="/onboarding">List your business</a>
-</div>
+</section>
 
-<form class="card" method="get" action="/">
-  <div class="grid">
-    <div><label>City</label><input name="city" value="<%= filters.city || '' %>" placeholder="Cairo" /></div>
-    <div><label>Minimum capacity</label><input name="minCapacity" type="number" min="1" value="<%= filters.minCapacity || '' %>" /></div>
-    <div><label>Free on date</label><input name="date" type="date" value="<%= filters.date ? filters.date.toISOString().slice(0,10) : '' %>" /></div>
-    <div><label>Search</label><input name="q" value="<%= filters.q || '' %>" placeholder="garden, Nile view..." /></div>
-  </div>
-  <div class="row" style="margin-top:12px"><button type="submit">Search</button><a class="btn btn-ghost" href="/">Reset</a></div>
-</form>
+<section class="section" id="halls">
+  <div class="container">
+    <form class="filter-bar" method="get" action="/">
+      <div class="form-grid">
+        <div class="field">
+          <label class="label" for="f-city"><%= t('home.filters.city') %></label>
+          <input class="input" id="f-city" name="city" value="<%= filters.city || '' %>" placeholder="<%= t('home.filters.cityPlaceholder') %>" />
+        </div>
+        <div class="field">
+          <label class="label" for="f-capacity"><%= t('home.filters.capacity') %></label>
+          <input class="input" id="f-capacity" name="minCapacity" type="number" min="1" value="<%= filters.minCapacity || '' %>" placeholder="<%= t('home.filters.capacityPlaceholder') %>" />
+        </div>
+        <div class="field">
+          <label class="label" for="f-date"><%= t('home.filters.date') %></label>
+          <input class="input" id="f-date" name="date" type="date" min="<%= todayIso %>" value="<%= filters.date ? filters.date.toISOString().slice(0, 10) : '' %>" />
+        </div>
+        <div class="field">
+          <label class="label" for="f-q"><%= t('home.filters.query') %></label>
+          <input class="input" id="f-q" name="q" value="<%= filters.q || '' %>" placeholder="<%= t('home.filters.queryPlaceholder') %>" />
+        </div>
+      </div>
+      <div class="form-actions" style="margin-block-start: var(--s-4)">
+        <button class="btn btn--primary" type="submit"><%- icon('search') %><span><%= t('home.filters.submit') %></span></button>
+        <a class="btn btn--ghost" href="/"><%= t('common.reset') %></a>
+      </div>
+    </form>
 
-<h2><%= result.total %> hall(s) available</h2>
-<% if (result.items.length === 0) { %>
-  <p class="muted">Nothing matches those filters. Only approved businesses with a live subscription and a public listing plan appear here.</p>
-<% } %>
-<div class="grid">
-<% result.items.forEach(function(hall) { %>
-  <div class="card">
-    <h3><%= hall.name %></h3>
-    <div class="muted"><%= hall.tenant.name %> · <%= hall.city %></div>
-    <p class="muted">Up to <%= hall.capacity %> guests</p>
-    <p><strong><%= money(hall.basePriceCents) %></strong> <span class="muted">base price</span></p>
-    <% if (hall.offers.length) { %><span class="pill ok"><%= hall.offers[0].discountPercent %>% offer live</span><% } %>
-    <div style="margin-top:10px"><a class="btn btn-sm" href="/halls/<%= hall.id %>">View &amp; book</a></div>
-  </div>
-<% }) %>
-</div>
+    <div class="section__head" style="margin-block-start: var(--s-6)">
+      <div>
+        <h2 class="section__title"><%= t('home.results.title', { count: result.total }) %></h2>
+        <p class="section__sub"><%= t('home.results.sub') %></p>
+      </div>
+    </div>
 
-<h2 id="plans">Subscription plans</h2>
-<div class="grid">
-<% plans.forEach(function(plan) { %>
-  <div class="card">
-    <h3><%= plan.name %></h3>
-    <p><strong><%= money(plan.monthlyPriceCents) %></strong> / month<br /><strong><%= money(plan.annualPriceCents) %></strong> / year</p>
-    <p class="muted">Up to <%= plan.maxHalls %> hall(s) · <%= plan.maxEmployees %> employee(s)<%= plan.trialDays ? ' · ' + plan.trialDays + '-day trial' : '' %></p>
-    <div class="row"><% JSON.parse(plan.features).forEach(function(f){ %><span class="pill"><%= f %></span><% }) %></div>
+    <% if (result.items.length === 0) { %>
+      <div class="empty">
+        <div class="empty__icon"><%- icon('search') %></div>
+        <div class="empty__title"><%= t('home.results.emptyTitle') %></div>
+        <p><%= t('home.results.emptyText') %></p>
+        <div style="margin-block-start: var(--s-4)"><a class="btn btn--ghost" href="/"><%= t('home.results.clear') %></a></div>
+      </div>
+    <% } else { %>
+      <div class="grid grid--cards">
+        <% result.items.forEach(function(hall) { %>
+          <% var amenities = (locale === 'ar' && hall.amenitiesAr.length) ? hall.amenitiesAr : hall.amenities; %>
+          <article class="hall-card">
+            <div class="hall-card__media" style="background-image: linear-gradient(140deg, <%= brandColor(hall.tenant) %>, #1d1536 78%)">
+              <div class="hall-card__pattern" aria-hidden="true"></div>
+              <div class="hall-card__monogram" aria-hidden="true"><%= initials(L.name(hall)) %></div>
+              <% if (hall.offers.length) { %>
+                <div class="hall-card__badges">
+                  <span class="badge badge--gold"><%= t('hall.offerOff', { percent: hall.offers[0].discountPercent }) %></span>
+                </div>
+              <% } %>
+            </div>
+            <div class="hall-card__body">
+              <h3 class="hall-card__title"><%= L.name(hall) %></h3>
+              <div class="hall-card__meta">
+                <span><%- icon('building', 'icon--sm') %><%= L.name(hall.tenant) %></span>
+                <span><%- icon('pin', 'icon--sm') %><%= L.city(hall) %></span>
+                <span><%- icon('users', 'icon--sm') %><%= t('common.guestsUpTo', { count: hall.capacity }) %></span>
+              </div>
+              <% if (amenities.length) { %>
+                <div class="tag-list">
+                  <% amenities.slice(0, 3).forEach(function(a) { %><span class="chip"><%= a %></span><% }) %>
+                </div>
+              <% } %>
+            </div>
+            <div class="hall-card__foot">
+              <div>
+                <div class="price"><%= fmt.money(hall.basePriceCents) %></div>
+                <div class="price__unit"><%= t('common.perEvent') %></div>
+              </div>
+              <a class="btn btn--primary btn--sm" href="/halls/<%= hall.id %>"><span><%= t('common.view') %></span><%- icon('arrowRight', 'icon--sm') %></a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <%
+          var baseParams = new URLSearchParams();
+          if (filters.city) baseParams.set('city', filters.city);
+          if (filters.minCapacity) baseParams.set('minCapacity', String(filters.minCapacity));
+          if (filters.date) baseParams.set('date', filters.date.toISOString().slice(0, 10));
+          if (filters.q) baseParams.set('q', filters.q);
+          var pageHref = function (n) { var p = new URLSearchParams(baseParams); p.set('page', String(n)); return '/?' + p.toString(); };
+        %>
+        <nav class="pager" aria-label="<%= t('common.page', { n: page }) %>">
+          <a class="pager__link <%= page <= 1 ? 'is-disabled' : '' %>" href="<%= pageHref(page - 1) %>"><%= t('common.prev') %></a>
+          <% for (var i = 1; i <= totalPages; i++) { %>
+            <a class="pager__link" href="<%= pageHref(i) %>" aria-current="<%= i === page ? 'page' : 'false' %>"><%= fmt.num(i) %></a>
+          <% } %>
+          <a class="pager__link <%= page >= totalPages ? 'is-disabled' : '' %>" href="<%= pageHref(page + 1) %>"><%= t('common.next') %></a>
+        </nav>
+      <% } %>
+    <% } %>
   </div>
-<% }) %>
-</div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title"><%= t('home.values.title') %></h2>
+        <p class="section__sub"><%= t('home.values.sub') %></p>
+      </div>
+    </div>
+    <div class="grid grid--cards">
+      <div class="value-card">
+        <div class="value-card__icon"><%- icon('shield') %></div>
+        <h3><%= t('home.value1.title') %></h3>
+        <p class="muted" style="margin-block-start:6px"><%= t('home.value1.text') %></p>
+      </div>
+      <div class="value-card">
+        <div class="value-card__icon"><%- icon('users') %></div>
+        <h3><%= t('home.value2.title') %></h3>
+        <p class="muted" style="margin-block-start:6px"><%= t('home.value2.text') %></p>
+      </div>
+      <div class="value-card">
+        <div class="value-card__icon"><%- icon('chart') %></div>
+        <h3><%= t('home.value3.title') %></h3>
+        <p class="muted" style="margin-block-start:6px"><%= t('home.value3.text') %></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="plans">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title"><%= t('home.plans.title') %></h2>
+        <p class="section__sub"><%= t('home.plans.sub') %></p>
+      </div>
+      <a class="btn btn--ghost" href="/plans"><span><%= t('common.plans') %></span><%- icon('arrowRight', 'icon--sm') %></a>
+    </div>
+    <div class="grid grid--cards">
+      <% plans.forEach(function(plan) { %>
+        <% var features = JSON.parse(plan.features); %>
+        <article class="plan <%= plan.code === 'professional' ? 'plan--featured' : '' %>">
+          <% if (plan.code === 'professional') { %><span class="plan__ribbon"><%= t('home.plans.popular') %></span><% } %>
+          <h3><%= L.planName(plan) %></h3>
+          <div>
+            <% if (plan.monthlyPriceCents === 0) { %>
+              <span class="plan__price"><%= t('home.plans.free') %></span>
+            <% } else { %>
+              <span class="plan__price"><%= fmt.money(plan.monthlyPriceCents) %></span>
+              <span class="plan__period">/ <%= t('home.plans.perMonth') %></span>
+            <% } %>
+          </div>
+          <div class="muted">
+            <%= t('home.plans.halls', { count: plan.maxHalls }) %> ·
+            <%= t('home.plans.employees', { count: plan.maxEmployees }) %> ·
+            <%= t('home.plans.trial', { count: plan.trialDays }) %>
+          </div>
+          <div class="plan__features">
+            <% features.slice(0, 4).forEach(function(feature) { %>
+              <div class="plan__feature"><%- icon('check', 'icon--sm') %><span><%= t('feature.' + feature) %></span></div>
+            <% }) %>
+          </div>
+          <a class="btn <%= plan.code === 'professional' ? 'btn--primary' : 'btn--ghost' %>" href="/onboarding"><%= t('home.plans.cta') %></a>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="band">
+      <h2 class="band__title"><%= t('home.cta.title') %></h2>
+      <p class="band__text"><%= t('home.cta.sub') %></p>
+      <div class="band__actions">
+        <a class="btn btn--gold btn--lg" href="/onboarding"><span><%= t('home.cta.button') %></span><%- icon('arrowRight') %></a>
+      </div>
+    </div>
+  </div>
+</section>
 <%- include('partials/foot') %>

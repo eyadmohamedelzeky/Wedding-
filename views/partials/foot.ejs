@@ -1,4 +1,13 @@
 </main>
-<footer>Multi-tenant wedding hall SaaS demo · <a href="/api/docs">API docs</a> · <a href="/api/openapi.json">OpenAPI JSON</a> · <a href="/health">Health</a></footer>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="cluster"><span class="brand__mark" style="width:26px;height:26px;border-radius:8px"><%- icon('rings') %></span><span><%= t('footer.note') %></span></div>
+    <div class="site-footer__links">
+      <a href="/api/docs"><%= t('footer.apiDocs') %></a>
+      <a href="/api/openapi.json"><%= t('footer.openapi') %></a>
+      <a href="/health"><%= t('footer.health') %></a>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

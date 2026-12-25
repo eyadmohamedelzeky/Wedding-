@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="<%= locale %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= typeof title !== 'undefined' && title ? title + ' · ' + t('app.name') : t('app.name') %></title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body class="<%= dir === 'rtl' ? 'rtl' : 'ltr' %>">
+<a class="skip-link" href="#main"><%= t('common.skip') %></a>
+<div class="app-shell">
+  <aside class="app-sidebar on-dark">
+    <div class="app-sidebar__head">
+      <a class="brand on-dark" href="/">
+        <span class="brand__mark"><%- icon('rings') %></span>
+        <span class="brand__text">
+          <span class="brand__name"><%= t('app.name') %></span>
+          <span class="brand__tag"><%= (typeof ctx !== 'undefined' && ctx) || (typeof shell !== 'undefined' && shell === 'tenant') ? t('common.dashboard') : t('common.admin') %></span>
+        </span>
+      </a>
+    </div>
+
+    <% if (typeof ctx !== 'undefined' && ctx) { %>
+      <div class="side-group side-group--business">
+        <span class="side-group__label"><%= t('group.business') %></span>
+        <div class="who" style="padding: 0 var(--s-3) var(--s-2)">
+          <span class="avatar" style="background: <%= brandColor(ctx.tenant) %>"><%= initials(L.name(ctx.tenant)) %></span>
+          <span style="min-width:0">
+            <span class="who__name"><%= L.name(ctx.tenant) %></span>
+            <span class="who__meta"><%= t('role.' + ctx.role) %></span>
+          </span>
+        </div>
+      </div>
+      <nav class="side-group" aria-label="<%= t('common.dashboard') %>">
+        <a class="side-nav__item" href="/dashboard?tenant=<%= ctx.tenant.id %>" aria-current="<%= path === '/dashboard' ? 'page' : 'false' %>"><%- icon('home') %><span><%= t('nav.overview') %></span></a>
+        <% if (ctx.perms.includes('hall:read')) { %>
+          <a class="side-nav__item" href="/dashboard/halls?tenant=<%= ctx.tenant.id %>" aria-current="<%= path === '/dashboard/halls' ? 'page' : 'false' %>"><%- icon('building') %><span><%= t('nav.halls') %></span></a>
+        <% } %>
+        <% if (ctx.perms.includes('booking:read')) { %>
+          <a class="side-nav__item" href="/dashboard/bookings?tenant=<%= ctx.tenant.id %>" aria-current="<%= path === '/dashboard/bookings' ? 'page' : 'false' %>"><%- icon('calendar') %><span><%= t('nav.bookings') %></span></a>
+        <% } %>
+        <% if (ctx.perms.includes('customer:read')) { %>
+          <a class="side-nav__item" href="/dashboard/customers?tenant=<%= ctx.tenant.id %>" aria-current="<%= path === '/dashboard/customers' ? 'page' : 'false' %>"><%- icon('users') %><span><%= t('nav.customers') %></span></a>
+        <% } %>
+        <% if (ctx.perms.includes('tenant:read')) { %>
+          <a class="side-nav__item" href="/dashboard/employees?tenant=<%= ctx.tenant.id %>" aria-current="<%= path === '/dashboard/employees' ? 'page' : 'false' %>"><%- icon('shield') %><span><%= t('nav.employees') %></span></a>
+        <% } %>
+        <% if (ctx.perms.includes('analytics:read')) { %>
+          <a class="side-nav__item" href="/dashboard/analytics?tenant=<%= ctx.tenant.id %>" aria-current="<%= path === '/dashboard/analytics' ? 'page' : 'false' %>"><%- icon('chart') %><span><%= t('nav.analytics') %></span></a>
+        <% } %>
+        <% if (ctx.perms.includes('tenant:read')) { %>
+          <a class="side-nav__item" href="/dashboard/settings?tenant=<%= ctx.tenant.id %>" aria-current="<%= path === '/dashboard/settings' ? 'page' : 'false' %>"><%- icon('settings') %><span><%= t('nav.settings') %></span></a>
+        <% } %>
+        <a class="side-nav__item" href="/account" aria-current="<%= path === '/account' ? 'page' : 'false' %>"><%- icon('ticket') %><span><%= t('nav.myBookings') %></span></a>
+      </nav>
+      <div class="side-group side-group--account">
+        <span class="side-group__label"><%= t('group.account') %></span>
+        <a class="side-nav__item" href="/dashboard"><%- icon('grid') %><span><%= t('common.dashboard') %></span></a>
+        <a class="side-nav__item" href="/account"><%- icon('ticket') %><span><%= t('nav.myBookings') %></span></a>
+        <% if (user && user.isPlatformAdmin) { %>
+          <a class="side-nav__item" href="/admin"><%- icon('layers') %><span><%= t('nav.admin') %></span></a>
+        <% } %>
+      </div>
+    <% } else if (typeof shell !== 'undefined' && shell === 'tenant') { %>
+      <div class="side-group side-group--account">
+        <span class="side-group__label"><%= t('group.account') %></span>
+        <a class="side-nav__item" href="/dashboard" aria-current="<%= path === '/dashboard' ? 'page' : 'false' %>"><%- icon('grid') %><span><%= t('common.dashboard') %></span></a>
+        <a class="side-nav__item" href="/account"><%- icon('ticket') %><span><%= t('nav.myBookings') %></span></a>
+        <a class="side-nav__item" href="/onboarding"><%- icon('building') %><span><%= t('common.listBusiness') %></span></a>
+        <% if (user && user.isPlatformAdmin) { %>
+          <a class="side-nav__item" href="/admin"><%- icon('layers') %><span><%= t('nav.admin') %></span></a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="side-group">
+        <span class="side-group__label"><%= t('group.platform') %></span>
+        <a class="side-nav__item" href="/admin" aria-current="<%= path === '/admin' ? 'page' : 'false' %>"><%- icon('home') %><span><%= t('admin.nav.overview') %></span></a>
+        <a class="side-nav__item" href="/admin/halls" aria-current="<%= path === '/admin/halls' ? 'page' : 'false' %>"><%- icon('building') %><span><%= t('admin.nav.halls') %></span></a>
+        <a class="side-nav__item" href="/admin/bookings" aria-current="<%= path === '/admin/bookings' ? 'page' : 'false' %>"><%- icon('calendar') %><span><%= t('admin.nav.bookings') %></span></a>
+        <a class="side-nav__item" href="/admin/plans" aria-current="<%= path === '/admin/plans' ? 'page' : 'false' %>"><%- icon('card') %><span><%= t('admin.nav.plans') %></span></a>
+      </div>
+    <% } %>
+
+    <div class="app-sidebar__foot">
+      <div class="who">
+        <span class="avatar"><%= initials(user ? user.name : '') %></span>
+        <span style="min-width:0">
+          <span class="who__name"><%= user ? user.name : '' %></span>
+          <span class="who__meta"><%= user ? user.email : '' %></span>
+        </span>
+      </div>
+      <div class="cluster">
+        <form method="post" action="/logout">
+          <button class="btn btn--quiet btn--sm" type="submit" style="color: inherit"><%- icon('logout') %><span><%= t('nav.logout') %></span></button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <div class="app-topbar">
+      <a class="btn btn--quiet btn--sm" href="/"><%- icon('arrowLeft') %><span><%= t('common.browseHalls') %></span></a>
+      <div class="app-topbar__spacer"></div>
+      <%- include('lang') %>
+    </div>
+    <div class="app-content" id="main">
+      <%- include('flash') %>

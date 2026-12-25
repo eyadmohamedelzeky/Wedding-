@@ -1,41 +1,150 @@
-<%- include('../partials/head', { title: tenant.name }) %>
-<p class="muted"><a href="/admin">← All tenants</a></p>
-<div class="between">
+<%- include('../partials/app-head', { title: L.name(tenant) }) %>
+<nav class="crumbs"><a href="/admin"><%- icon('arrowLeft', 'icon--sm') %> <%= t('admin.tenant.back') %></a></nav>
+<div class="page-head">
   <div>
-    <h1><%= tenant.name %></h1>
-    <p class="lede"><%= tenant.slug %> · <%= tenant.contactEmail %> · <%= tenant.city || 'no city' %></p>
+    <h1 class="page-head__title"><%= L.name(tenant) %></h1>
+    <p class="page-head__sub"><%= tenant.slug %> · <%= tenant.contactEmail %> · <%= L.city(tenant) || t('common.notSet') %></p>
   </div>
-  <span class="pill <%= tenant.status === 'approved' ? 'ok' : 'warn' %>"><%= tenant.status %></span>
+  <div class="cluster">
+    <span class="badge <%= badgeClass(tenant.status) %>"><%= t('status.' + tenant.status) %></span>
+    <span class="badge"><%= fmt.percent(tenant.commissionRate) %> <%= t('common.commission') %></span>
+  </div>
 </div>
 
-<div class="grid">
-  <div class="card"><div class="muted">Halls</div><div class="stat"><%= tenant._count.halls %></div></div>
-  <div class="card"><div class="muted">Bookings</div><div class="stat"><%= tenant._count.bookings %></div></div>
-  <div class="card"><div class="muted">Customers</div><div class="stat"><%= tenant._count.customers %></div></div>
-  <div class="card"><div class="muted">Commission</div><div class="stat"><%= Math.round(tenant.commissionRate * 100) %>%</div></div>
+<div class="grid grid--stats">
+  <div class="card stat"><div class="stat__label"><%= t('admin.stat.halls') %></div><div class="stat__value"><%= fmt.num(tenant._count.halls) %></div></div>
+  <div class="card stat"><div class="stat__label"><%= t('admin.stat.bookings') %></div><div class="stat__value"><%= fmt.num(tenant._count.bookings) %></div></div>
+  <div class="card stat"><div class="stat__label"><%= t('dash.stat.customers') %></div><div class="stat__value"><%= fmt.num(tenant._count.customers) %></div></div>
+  <div class="card stat"><div class="stat__label"><%= t('dash.stat.team') %></div><div class="stat__value"><%= fmt.num(tenant._count.memberships) %></div></div>
 </div>
 
-<h2>Subscription</h2>
-<table>
-  <tr><th>Plan</th><th>Period</th><th>Status</th><th>Renews / ends</th></tr>
-  <% tenant.subscriptions.forEach(function(s){ %>
-    <tr><td><%= s.plan.name %></td><td><%= s.period %></td><td><%= s.status %></td><td><%= new Date(s.currentPeriodEnd).toISOString().slice(0,10) %></td></tr>
-  <% }) %>
-</table>
+<h2 style="margin-block-start: var(--s-6)"><%= t('admin.tenant.subscription') %></h2>
+<div class="card card--flush" style="margin-block-start: var(--s-3)">
+  <div class="table-wrap">
+    <table class="table table--compact">
+      <thead>
+        <tr>
+          <th><%= t('common.plan') %></th>
+          <th><%= t('common.period') %></th>
+          <th><%= t('common.status') %></th>
+          <th><%= t('common.renews') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% var currentPlan = tenant.subscriptions.length ? tenant.subscriptions[0].plan.code : ''; %>
+        <% tenant.subscriptions.forEach(function(sub) { %>
+          <tr>
+            <td class="table__primary"><%= L.planName(sub.plan) %></td>
+            <td><%= t('period.' + sub.period) %></td>
+            <td><span class="badge <%= badgeClass(sub.status) %>"><%= t('status.' + sub.status) %></span></td>
+            <td class="nowrap"><%= fmt.date(sub.currentPeriodEnd) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
 
-<h2>Team</h2>
-<table>
-  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
-  <% tenant.memberships.forEach(function(m){ %>
-    <tr><td><%= m.user.name %></td><td><%= m.user.email %></td><td><%= m.role %></td><td><%= m.status %></td></tr>
-  <% }) %>
-</table>
+<h2 style="margin-block-start: var(--s-6)"><%= t('admin.tenants.planAndBilling') %></h2>
+<div class="grid grid--2" style="margin-block-start: var(--s-3)">
+  <div class="card card--pad">
+    <h3><%= t('common.commission') %></h3>
+    <form method="post" action="/admin/tenants/<%= tenant.id %>/commission" style="margin-block-start: var(--s-3)">
+      <div class="field">
+        <label class="label" for="a-fee"><%= t('admin.tenants.setFee') %> (0 – 0.5)</label>
+        <input class="input" id="a-fee" name="commissionRate" value="<%= tenant.commissionRate %>" />
+      </div>
+      <div class="form-actions" style="margin-block-start: var(--s-3)">
+        <button class="btn btn--primary btn--sm" type="submit"><%= t('common.save') %></button>
+      </div>
+    </form>
+  </div>
+  <div class="card card--pad">
+    <h3><%= t('admin.tenants.applyPlan') %></h3>
+    <form method="post" action="/admin/tenants/<%= tenant.id %>/subscription" style="margin-block-start: var(--s-3)">
+      <div class="form-grid">
+        <div class="field">
+          <label class="label" for="a-plan"><%= t('common.plan') %></label>
+          <select class="select" id="a-plan" name="planCode">
+            <% plans.forEach(function(plan) { %>
+              <option value="<%= plan.code %>" <%= plan.code === currentPlan ? 'selected' : '' %>><%= L.planName(plan) %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="a-period"><%= t('common.period') %></label>
+          <select class="select" id="a-period" name="period">
+            <option value="monthly"><%= t('period.monthly') %></option>
+            <option value="annual"><%= t('period.annual') %></option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="a-status"><%= t('common.status') %></label>
+          <select class="select" id="a-status" name="status">
+            <option value="active"><%= t('status.active') %></option>
+            <option value="expired"><%= t('status.expired') %></option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions" style="margin-block-start: var(--s-3)">
+        <button class="btn btn--primary btn--sm" type="submit"><%= t('admin.tenants.applyPlan') %></button>
+      </div>
+    </form>
+  </div>
+</div>
 
-<h2>Halls</h2>
-<table>
-  <tr><th>Hall</th><th>City</th><th>Capacity</th><th>Price</th><th>Status</th></tr>
-  <% tenant.halls.forEach(function(h){ %>
-    <tr><td><%= h.name %></td><td><%= h.city %></td><td><%= h.capacity %></td><td><%= money(h.basePriceCents) %></td><td><%= h.status %></td></tr>
-  <% }) %>
-</table>
-<%- include('../partials/foot') %>
+<h2 style="margin-block-start: var(--s-6)"><%= t('admin.tenant.team') %></h2>
+<div class="card card--flush" style="margin-block-start: var(--s-3)">
+  <div class="table-wrap">
+    <table class="table table--compact">
+      <thead>
+        <tr>
+          <th><%= t('common.name') %></th>
+          <th><%= t('common.email') %></th>
+          <th><%= t('common.role') %></th>
+          <th><%= t('common.status') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% tenant.memberships.forEach(function(member) { %>
+          <tr>
+            <td class="table__primary"><%= member.user.name %></td>
+            <td><%= member.user.email %></td>
+            <td><span class="badge badge--brand"><%= t('role.' + member.role) %></span></td>
+            <td><%= member.status %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2 style="margin-block-start: var(--s-6)"><%= t('admin.tenant.halls') %></h2>
+<div class="card card--flush" style="margin-block-start: var(--s-3)">
+  <div class="table-wrap">
+    <table class="table table--compact">
+      <thead>
+        <tr>
+          <th><%= t('dash.halls.form.name') %></th>
+          <th><%= t('common.city') %></th>
+          <th><%= t('common.capacity') %></th>
+          <th><%= t('common.price') %></th>
+          <th><%= t('common.status') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% tenant.halls.forEach(function(hall) { %>
+          <tr>
+            <td class="table__primary"><%= L.name(hall) %></td>
+            <td><%= L.city(hall) %></td>
+            <td><%= fmt.num(hall.capacity) %></td>
+            <td class="nowrap"><%= fmt.money(hall.basePriceCents) %></td>
+            <td><span class="badge <%= badgeClass(hall.status) %>"><%= t('status.' + hall.status) %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% if (tenant.halls.length === 0) { %><p class="muted" style="margin-block-start: var(--s-3)"><%= t('admin.tenant.empty') %></p><% } %>
+<%- include('../partials/app-foot') %>

@@ -1,11 +1,36 @@
-<%- include('partials/head', { title: 'Log in' }) %>
-<h1>Log in</h1>
-<% if (typeof error !== 'undefined' && error) { %><div class="flash err"><%= error %></div><% } %>
-<form class="card" method="post" action="/login" style="max-width:420px">
+<%- include('partials/auth-head', { title: t('auth.login.title') }) %>
+<div class="auth-card__head">
+  <h1 class="auth-card__title"><%= t('auth.login.title') %></h1>
+  <p class="auth-card__sub"><%= t('auth.login.sub') %></p>
+</div>
+<% if (errorKey) { %>
+  <div class="alert alert--err" role="alert" style="margin-block-end: var(--s-4)"><%- icon('alert') %><div class="alert__body"><%= resolveText(errorKey) %></div></div>
+<% } %>
+<form class="card card--pad stack-sm" method="post" action="/login">
   <input type="hidden" name="next" value="<%= next %>" />
-  <label>Email</label><input name="email" type="email" required autofocus />
-  <label>Password</label><input name="password" type="password" required />
-  <div style="margin-top:14px"><button type="submit">Log in</button></div>
+  <div class="field">
+    <label class="label" for="email"><%= t('auth.login.email') %></label>
+    <input class="input" id="email" name="email" type="email" autocomplete="email" required autofocus />
+  </div>
+  <div class="field">
+    <label class="label" for="password"><%= t('auth.login.password') %></label>
+    <input class="input" id="password" name="password" type="password" autocomplete="current-password" required />
+  </div>
+  <button class="btn btn--primary btn--block" type="submit"><%- icon('key') %><span><%= t('auth.login.submit') %></span></button>
 </form>
-<p class="muted" style="margin-top:14px">No account? <a href="/register">Sign up</a> · Own a business? <a href="/onboarding">List it</a></p>
-<%- include('partials/foot') %>
+<div class="between" style="margin-block-start: var(--s-4)">
+  <span class="muted"><%= t('auth.login.noAccount') %> <a href="/register"><%= t('auth.login.registerLink') %></a></span>
+  <a class="muted" href="/onboarding"><%= t('auth.login.businessLink') %></a>
+</div>
+<div class="auth-demo">
+  <div class="strong"><%= t('auth.login.demoTitle') %></div>
+  <div class="muted" style="margin-block-start:2px"><%= t('auth.login.demoText', { password: demoPassword }) %></div>
+  <div class="stack-2" style="margin-block-start: var(--s-2)">
+    <div><code>admin@demo.test</code> · <%= t('common.admin') %></div>
+    <div><code>owner@nilegrand.test</code> · <%= t('role.tenant_owner') %></div>
+    <div><code>manager@demo.test</code> · <%= t('role.tenant_manager') %></div>
+    <div><code>staff@demo.test</code> · <%= t('role.tenant_staff') %></div>
+    <div><code>customer@demo.test</code> · <%= t('common.account') %></div>
+  </div>
+</div>
+<%- include('partials/auth-foot') %>

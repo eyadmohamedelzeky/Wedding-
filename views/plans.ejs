@@ -1,0 +1,82 @@
+<%- include('partials/head', { title: t('plans.title') }) %>
+<div class="container section">
+  <div class="section__head">
+    <div>
+      <h1 class="section__title"><%= t('plans.title') %></h1>
+      <p class="section__sub"><%= t('plans.sub') %></p>
+    </div>
+    <a class="btn btn--ghost" href="/onboarding"><%= t('common.listBusiness') %></a>
+  </div>
+
+  <div class="grid grid--cards">
+    <% plans.forEach(function(plan) { %>
+      <% var features = JSON.parse(plan.features); %>
+      <article class="plan <%= plan.code === 'professional' ? 'plan--featured' : '' %>">
+        <% if (plan.code === 'professional') { %><span class="plan__ribbon"><%= t('home.plans.popular') %></span><% } %>
+        <h3><%= L.planName(plan) %></h3>
+        <div>
+          <% if (plan.monthlyPriceCents === 0) { %>
+            <span class="plan__price"><%= t('home.plans.free') %></span>
+          <% } else { %>
+            <span class="plan__price"><%= fmt.money(plan.monthlyPriceCents) %></span>
+            <span class="plan__period">/ <%= t('home.plans.perMonth') %></span>
+          <% } %>
+        </div>
+        <div class="muted"><%= t('home.plans.perYear') %>: <%= fmt.money(plan.annualPriceCents) %></div>
+        <div class="plan__features">
+          <% features.forEach(function(feature) { %>
+            <div class="plan__feature"><%- icon('check', 'icon--sm') %><span><%= t('feature.' + feature) %></span></div>
+          <% }) %>
+        </div>
+        <a class="btn <%= plan.code === 'professional' ? 'btn--primary' : 'btn--ghost' %>" href="/onboarding"><%= t('plans.cta') %></a>
+      </article>
+    <% }) %>
+  </div>
+
+  <h2 style="margin-block-start: var(--s-7)"><%= t('plans.title') %></h2>
+  <div class="card card--flush" style="margin-block-start: var(--s-3)">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('plans.table.plan') %></th>
+            <th><%= t('plans.table.monthly') %></th>
+            <th><%= t('plans.table.annual') %></th>
+            <th><%= t('plans.table.halls') %></th>
+            <th><%= t('plans.table.employees') %></th>
+            <th><%= t('plans.table.trial') %></th>
+            <th><%= t('plans.table.features') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% plans.forEach(function(plan) { %>
+            <% var features = JSON.parse(plan.features); %>
+            <tr>
+              <td class="table__primary"><%= L.planName(plan) %></td>
+              <td><%= fmt.money(plan.monthlyPriceCents) %></td>
+              <td><%= fmt.money(plan.annualPriceCents) %></td>
+              <td><%= fmt.num(plan.maxHalls) %></td>
+              <td><%= fmt.num(plan.maxEmployees) %></td>
+              <td><%= t('plans.days', { count: plan.trialDays }) %></td>
+              <td>
+                <div class="tag-list">
+                  <% features.forEach(function(feature) { %><span class="chip"><%= t('feature.' + feature) %></span><% }) %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted" style="margin-block-start: var(--s-3)"><%= t('plans.note') %></p>
+
+  <div class="band" style="margin-block-start: var(--s-7)">
+    <h2 class="band__title"><%= t('home.cta.title') %></h2>
+    <p class="band__text"><%= t('home.cta.sub') %></p>
+    <div class="band__actions">
+      <a class="btn btn--gold btn--lg" href="/onboarding"><span><%= t('home.cta.button') %></span><%- icon('arrowRight') %></a>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

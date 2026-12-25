@@ -1,77 +1,170 @@
-<%- include('partials/head', { title: hall.name }) %>
-<p class="muted"><a href="/">← All halls</a></p>
-<div class="between">
-  <div>
-    <h1><%= hall.name %></h1>
-    <p class="lede"><%= hall.tenant.name %> · <%= hall.city %><%= hall.description ? ' — ' + hall.description : '' %></p>
-  </div>
-  <div class="card"><div class="stat"><%= money(hall.basePriceCents) %></div><div class="muted">base price per event</div></div>
-</div>
+<%- include('partials/head', { title: L.name(hall) }) %>
+<%
+  var amenities = (locale === 'ar' && hall.amenitiesAr.length) ? hall.amenitiesAr : hall.amenities;
+  var priceFrom = hall.packages.length ? Math.min.apply(null, hall.packages.map(function (p) { return p.priceCents; })) : hall.basePriceCents;
+%>
+<div class="container section section--tight">
+  <nav class="crumbs"><a href="/"><%- icon('arrowLeft', 'icon--sm') %> <%= t('hall.back') %></a></nav>
 
-<div class="row">
-  <span class="pill">Capacity <%= hall.capacity %></span>
-  <% hall.amenities.forEach(function(a){ %><span class="pill"><%= a %></span><% }) %>
-</div>
-
-<% if (hall.offers.length) { %>
-  <h2>Live offers</h2>
-  <% hall.offers.forEach(function(o){ %>
-    <div class="card" style="margin-bottom:10px">
-      <strong><%= o.title %></strong> — <%= o.discountPercent %>% off
-      <div class="muted">Until <%= new Date(o.endsAt).toISOString().slice(0,10) %></div>
-    </div>
-  <% }) %>
-<% } %>
-
-<% if (hall.packages.length) { %>
-  <h2>Packages</h2>
-  <div class="grid">
-  <% hall.packages.forEach(function(p){ %>
-    <div class="card">
-      <h3><%= p.name %></h3>
-      <p><strong><%= money(p.priceCents) %></strong><%= p.guestCapacity ? ' · up to ' + p.guestCapacity + ' guests' : '' %></p>
-      <% if (p.inclusions.length) { %><div class="row"><% p.inclusions.forEach(function(i){ %><span class="pill"><%= i %></span><% }) %></div><% } %>
-    </div>
-  <% }) %>
-  </div>
-<% } %>
-
-<% if (hall.services.length) { %>
-  <h2>Services</h2>
-  <table>
-    <tr><th>Service</th><th>Unit</th><th>Price</th></tr>
-    <% hall.services.forEach(function(s){ %>
-      <tr><td><%= s.name %></td><td><%= s.unit.replace('_',' ') %></td><td><%= money(s.priceCents) %></td></tr>
-    <% }) %>
-  </table>
-<% } %>
-
-<h2>Request this hall</h2>
-<% if (typeof error !== 'undefined' && error) { %><div class="flash err"><%= error %></div><% } %>
-<% if (!user) { %>
-  <div class="card">
-    <p>You need an account to book. One account works across every business on the platform.</p>
-    <div class="row"><a class="btn" href="/login?next=/halls/<%= hall.id %>">Log in</a><a class="btn btn-ghost" href="/register?next=/halls/<%= hall.id %>">Create an account</a></div>
-  </div>
-<% } else { %>
-  <form class="card" method="post" action="/halls/<%= hall.id %>/book">
-    <div class="grid">
-      <div><label>Event date</label><input type="date" name="eventDate" required min="<%= todayIso %>" /></div>
-      <div><label>Guests</label><input type="number" name="guestCount" min="1" max="<%= hall.capacity %>" required value="100" /></div>
-      <div>
-        <label>Package (optional)</label>
-        <select name="packageId">
-          <option value="">Base hall price</option>
-          <% hall.packages.forEach(function(p){ %><option value="<%= p.id %>"><%= p.name %> — <%= money(p.priceCents) %></option><% }) %>
-        </select>
+  <div class="hall-hero">
+    <div>
+      <div class="hall-hero__media" style="background-image: linear-gradient(140deg, <%= brandColor(hall.tenant) %>, #1d1536 78%)">
+        <div class="hall-card__pattern" style="position:absolute;inset:0" aria-hidden="true"></div>
+        <div class="hall-card__monogram" aria-hidden="true"><%= initials(L.name(hall)) %></div>
+        <% if (hall.offers.length) { %>
+          <div class="hall-hero__badges">
+            <span class="badge badge--gold"><%= t('hall.offerOff', { percent: hall.offers[0].discountPercent }) %></span>
+          </div>
+        <% } %>
       </div>
-      <div><label>Your name</label><input name="customerName" value="<%= user.name %>" /></div>
-      <div><label>Email</label><input name="customerEmail" type="email" value="<%= user.email %>" /></div>
-      <div><label>Phone</label><input name="customerPhone" placeholder="+20..." /></div>
+
+      <div class="between" style="margin-block-start: var(--s-5)">
+        <div>
+          <h1><%= L.name(hall) %></h1>
+          <p class="muted"><%= t('hall.by', { tenant: L.name(hall.tenant) }) %></p>
+        </div>
+        <div class="tag-list">
+          <span class="chip"><%- icon('pin', 'icon--sm') %><%= L.city(hall) %></span>
+          <span class="chip"><%- icon('users', 'icon--sm') %><%= t('hall.seats', { count: hall.capacity }) %></span>
+        </div>
+      </div>
+
+      <% if (L.description(hall)) { %>
+        <p style="margin-block-start: var(--s-4)"><%= L.description(hall) %></p>
+      <% } %>
+
+      <% if (amenities.length) { %>
+        <h2 style="margin-block-start: var(--s-6)"><%= t('hall.amenities') %></h2>
+        <div class="tag-list" style="margin-block-start: var(--s-3)">
+          <% amenities.forEach(function(a) { %><span class="chip"><%- icon('check', 'icon--sm') %><%= a %></span><% }) %>
+        </div>
+      <% } %>
+
+      <% if (hall.offers.length) { %>
+        <h2 style="margin-block-start: var(--s-6)"><%= t('hall.offers') %></h2>
+        <div class="stack-sm" style="margin-block-start: var(--s-3)">
+          <% hall.offers.forEach(function(offer) { %>
+            <div class="offer-card">
+              <div class="offer-card__pct"><%= fmt.num(offer.discountPercent) %>%</div>
+              <div>
+                <div class="strong"><%= L.title(offer) %></div>
+                <div class="muted"><%= t('hall.offerUntil', { date: fmt.date(offer.endsAt) }) %></div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (hall.packages.length) { %>
+        <h2 style="margin-block-start: var(--s-6)"><%= t('hall.packages') %></h2>
+        <div class="grid grid--cards" style="margin-block-start: var(--s-3)">
+          <% hall.packages.forEach(function(pkg) { %>
+            <% var inclusions = (locale === 'ar' && pkg.inclusionsAr.length) ? pkg.inclusionsAr : pkg.inclusions; %>
+            <div class="card card--pad">
+              <h3><%= L.name(pkg) %></h3>
+              <div class="price" style="margin-block-start: var(--s-2)"><%= fmt.money(pkg.priceCents) %></div>
+              <% if (pkg.guestCapacity) { %><div class="muted"><%= t('hall.packageGuests', { count: pkg.guestCapacity }) %></div><% } %>
+              <% if (inclusions.length) { %>
+                <div class="tag-list" style="margin-block-start: var(--s-3)">
+                  <% inclusions.forEach(function(i) { %><span class="chip"><%= i %></span><% }) %>
+                </div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (hall.services.length) { %>
+        <h2 style="margin-block-start: var(--s-6)"><%= t('hall.services') %></h2>
+        <div class="card card--flush" style="margin-block-start: var(--s-3)">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th><%= t('hall.servicesTable.service') %></th>
+                  <th><%= t('hall.servicesTable.unit') %></th>
+                  <th><%= t('hall.servicesTable.price') %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% hall.services.forEach(function(service) { %>
+                  <tr>
+                    <td class="table__primary"><%= L.name(service) %></td>
+                    <td class="muted"><%= t('unit.' + service.unit) %></td>
+                    <td><%= fmt.money(service.priceCents) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } %>
     </div>
-    <label>Notes</label>
-    <textarea name="notes" rows="2" placeholder="Timing, catering, decoration..."></textarea>
-    <div style="margin-top:12px"><button type="submit">Send booking request</button></div>
-  </form>
-<% } %>
+
+    <aside class="panel-sticky">
+      <div class="card card--pad">
+        <div class="muted"><%= t('hall.priceFromLabel') %></div>
+        <div class="stat__value" style="margin-block-start:2px"><%= fmt.money(priceFrom) %></div>
+
+        <h2 style="margin-block-start: var(--s-4); font-size: var(--fs-md)"><%= t('hall.booking.title') %></h2>
+        <p class="muted" style="margin-block-start:4px"><%= t('hall.booking.sub') %></p>
+
+        <% if (errorKey) { %>
+          <div class="alert alert--err" style="margin-block-start: var(--s-3)"><%- icon('alert') %><div class="alert__body"><%= resolveText(errorKey) %></div></div>
+        <% } %>
+
+        <% if (!user) { %>
+          <div class="alert" style="margin-block-start: var(--s-3)">
+            <%- icon('key') %>
+            <div class="alert__body">
+              <div class="alert__title"><%= t('hall.booking.loginTitle') %></div>
+              <p><%= t('hall.booking.loginText') %></p>
+            </div>
+          </div>
+          <div class="stack-sm" style="margin-block-start: var(--s-4)">
+            <a class="btn btn--primary btn--block" href="/login?next=<%= encodeURIComponent('/halls/' + hall.id) %>"><%= t('hall.booking.login') %></a>
+            <a class="btn btn--ghost btn--block" href="/register?next=<%= encodeURIComponent('/halls/' + hall.id) %>"><%= t('hall.booking.register') %></a>
+          </div>
+        <% } else { %>
+          <form method="post" action="/halls/<%= hall.id %>/book" class="stack-sm" style="margin-block-start: var(--s-3)">
+            <div class="field">
+              <label class="label" for="b-date"><%= t('hall.booking.date') %></label>
+              <input class="input" id="b-date" type="date" name="eventDate" required min="<%= todayIso %>" />
+            </div>
+            <div class="field">
+              <label class="label" for="b-guests"><%= t('hall.booking.guests') %></label>
+              <input class="input" id="b-guests" type="number" name="guestCount" min="1" max="<%= hall.capacity %>" required value="<%= Math.min(100, hall.capacity) %>" />
+            </div>
+            <div class="field">
+              <label class="label" for="b-package"><%= t('hall.booking.package') %> <span class="label__opt">(<%= t('common.optional') %>)</span></label>
+              <select class="select" id="b-package" name="packageId">
+                <option value=""><%= t('hall.booking.baseOption') %> — <%= fmt.money(hall.basePriceCents) %></option>
+                <% hall.packages.forEach(function(pkg) { %>
+                  <option value="<%= pkg.id %>"><%= L.name(pkg) %> — <%= fmt.money(pkg.priceCents) %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="b-name"><%= t('hall.booking.name') %></label>
+              <input class="input" id="b-name" name="customerName" value="<%= user.name %>" />
+            </div>
+            <div class="field">
+              <label class="label" for="b-email"><%= t('hall.booking.email') %></label>
+              <input class="input" id="b-email" name="customerEmail" type="email" value="<%= user.email %>" />
+            </div>
+            <div class="field">
+              <label class="label" for="b-phone"><%= t('hall.booking.phone') %> <span class="label__opt">(<%= t('common.optional') %>)</span></label>
+              <input class="input" id="b-phone" name="customerPhone" />
+            </div>
+            <div class="field">
+              <label class="label" for="b-notes"><%= t('hall.booking.notes') %> <span class="label__opt">(<%= t('common.optional') %>)</span></label>
+              <textarea class="textarea" id="b-notes" name="notes" rows="2" placeholder="<%= t('hall.booking.notesPlaceholder') %>"></textarea>
+            </div>
+            <button class="btn btn--primary btn--block" type="submit"><%- icon('calendar') %><span><%= t('hall.booking.submit') %></span></button>
+          </form>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</div>
 <%- include('partials/foot') %>

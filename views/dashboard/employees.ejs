@@ -1,49 +1,106 @@
-<%- include('../partials/head', { title: 'Employees' }) %>
-<h1>Team</h1>
-<%- include('../partials/dash-nav', { ctx: ctx }) %>
-<p class="lede">Roles are per business: an owner here can be staff somewhere else.</p>
+<%- include('../partials/app-head', { title: t('dash.employees.title'), ctx: ctx }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('dash.employees.title') %></h1>
+    <p class="page-head__sub"><%= t('dash.employees.sub') %></p>
+  </div>
+  <span class="badge"><%= t('dash.stat.teamHint', { used: members.length, max: ctx.entitlements.maxEmployees }) %></span>
+</div>
 
-<% if (ctx.perms.includes('tenant:manage_members')) { %>
-<form class="card" method="post" action="/dashboard/employees/invite">
-  <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
-  <h3>Invite an employee</h3>
-  <div class="grid">
-    <div><label>Email</label><input name="email" type="email" required /></div>
-    <div><label>Role</label>
-      <select name="role"><option value="tenant_staff">Staff</option><option value="tenant_manager">Manager</option></select>
+<h2><%= t('dash.employees.members') %></h2>
+<div class="card card--flush" style="margin-block-start: var(--s-3)">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('common.name') %></th>
+          <th><%= t('common.email') %></th>
+          <th><%= t('common.role') %></th>
+          <th><%= t('common.status') %></th>
+          <th><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% members.forEach(function(member) { %>
+          <tr>
+            <td>
+              <div class="cluster">
+                <span class="avatar avatar--brand"><%= initials(member.user.name) %></span>
+                <span class="table__primary"><%= member.user.name %></span>
+                <% if (user && member.user.email === user.email) { %><span class="badge"><%= t('dash.employees.you') %></span><% } %>
+              </div>
+            </td>
+            <td><%= member.user.email %></td>
+            <td><span class="badge badge--brand"><%= t('role.' + member.role) %></span></td>
+            <td><span class="badge <%= member.status === 'active' ? 'badge--ok' : 'badge--warn' %>"><%= member.status === 'active' ? t('status.active') : t('status.pending') %></span></td>
+            <td>
+              <% if (ctx.perms.includes('tenant:manage_members') && member.role !== 'tenant_owner') { %>
+                <form class="inline-form" method="post" action="/dashboard/employees/<%= member.id %>/remove">
+                  <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+                  <button class="btn btn--danger btn--sm" type="submit"><%- icon('trash', 'icon--sm') %><span><%= t('common.remove') %></span></button>
+                </form>
+              <% } else { %>
+                <span class="muted">—</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% if (members.length === 0) { %><p class="muted" style="margin-block-start: var(--s-3)"><%= t('dash.employees.empty') %></p><% } %>
+
+<h2 style="margin-block-start: var(--s-6)"><%= t('dash.employees.invites') %></h2>
+<% if (invites.length === 0) { %>
+  <p class="muted" style="margin-block-start: var(--s-2)"><%= t('dash.employees.noInvites') %></p>
+<% } else { %>
+  <div class="card card--flush" style="margin-block-start: var(--s-3)">
+    <div class="table-wrap">
+      <table class="table table--compact">
+        <thead>
+          <tr>
+            <th><%= t('common.email') %></th>
+            <th><%= t('common.role') %></th>
+            <th><%= t('dash.employees.expires') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% invites.forEach(function(invite) { %>
+            <tr>
+              <td><%= invite.email %></td>
+              <td><span class="badge badge--brand"><%= t('role.' + invite.role) %></span></td>
+              <td class="muted nowrap"><%= fmt.date(invite.expiresAt) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
     </div>
   </div>
-  <div style="margin-top:12px"><button type="submit">Create invite</button></div>
-</form>
 <% } %>
 
-<h2>Members</h2>
-<table>
-  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
-  <% members.forEach(function(m){ %>
-    <tr>
-      <td><%= m.user.name %></td>
-      <td><%= m.user.email %></td>
-      <td><%= m.role %></td>
-      <td><%= m.status %></td>
-      <td>
-        <% if (ctx.perms.includes('tenant:manage_members') && m.role !== 'tenant_owner') { %>
-        <form class="inline" method="post" action="/dashboard/employees/<%= m.id %>/remove">
-          <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
-          <button class="btn-ghost btn-sm" type="submit">Remove</button>
-        </form>
-        <% } %>
-      </td>
-    </tr>
-  <% }) %>
-</table>
-
-<h2>Pending invites</h2>
-<table>
-  <tr><th>Email</th><th>Role</th><th>Expires</th></tr>
-  <% invites.forEach(function(i){ %>
-    <tr><td><%= i.email %></td><td><%= i.role %></td><td class="muted"><%= new Date(i.expiresAt).toISOString().slice(0,10) %></td></tr>
-  <% }) %>
-</table>
-<% if (invites.length === 0) { %><p class="muted">No pending invites.</p><% } %>
-<%- include('../partials/foot') %>
+<% if (ctx.perms.includes('tenant:manage_members')) { %>
+  <div class="card card--pad" style="margin-block-start: var(--s-6)">
+    <h2 class="card__title"><%= t('dash.employees.inviteTitle') %></h2>
+    <form method="post" action="/dashboard/employees/invite" style="margin-block-start: var(--s-4)">
+      <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+      <div class="form-grid">
+        <div class="field">
+          <label class="label" for="i-email"><%= t('common.email') %></label>
+          <input class="input" id="i-email" name="email" type="email" required />
+        </div>
+        <div class="field">
+          <label class="label" for="i-role"><%= t('common.role') %></label>
+          <select class="select" id="i-role" name="role">
+            <option value="tenant_staff"><%= t('role.tenant_staff') %></option>
+            <option value="tenant_manager"><%= t('role.tenant_manager') %></option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions" style="margin-block-start: var(--s-4)">
+        <button class="btn btn--primary" type="submit"><%- icon('mail') %><span><%= t('dash.employees.inviteSubmit') %></span></button>
+      </div>
+    </form>
+  </div>
+<% } %>
+<%- include('../partials/app-foot') %>

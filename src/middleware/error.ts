@@ -11,9 +11,23 @@ function wantsHtml(req: Request): boolean {
   return !req.path.startsWith('/api') && Boolean(req.accepts('html'));
 }
 
+const STATUS_MESSAGE_KEY: Record<number, string> = {
+  402: 'err.page402',
+  403: 'err.page403',
+  404: 'err.page404',
+  422: 'err.page422',
+  500: 'err.page500',
+};
+
 function renderError(req: Request, res: Response, status: number, message: string): void {
   if (wantsHtml(req)) {
-    res.status(status).render('error', { status, message, user: req.auth ?? null, ok: null, err: null });
+    res.status(status).render('error', {
+      status,
+      titleKey: `${STATUS_MESSAGE_KEY[status] ?? 'err.page500'}.title`,
+      textKey: `${STATUS_MESSAGE_KEY[status] ?? 'err.page500'}.text`,
+      detail: message,
+      user: req.auth ?? null,
+    });
     return;
   }
   res.status(status).json({ error: { code: 'INTERNAL_ERROR', message: 'Internal server error' } });
@@ -25,10 +39,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     if (wantsHtml(req)) {
       res.status(422).render('error', {
         status: 422,
-        message: details.map((d) => `${d.path}: ${d.message}`).join(', '),
+        titleKey: 'err.page422.title',
+        textKey: 'err.page422.text',
+        detail: details.map((d) => `${d.path}: ${d.message}`).join(', '),
         user: req.auth ?? null,
-        ok: null,
-        err: null,
       });
       return;
     }
@@ -40,10 +54,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     if (wantsHtml(req)) {
       res.status(err.status).render('error', {
         status: err.status,
-        message: err.message,
+        titleKey: `err.${err.code}`,
+        detail: err.message,
+        code: err.code,
         user: req.auth ?? null,
-        ok: null,
-        err: null,
       });
       return;
     }

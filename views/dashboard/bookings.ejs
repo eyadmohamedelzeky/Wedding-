@@ -1,32 +1,64 @@
-<%- include('../partials/head', { title: 'Bookings' }) %>
-<h1>Bookings</h1>
-<%- include('../partials/dash-nav', { ctx: ctx }) %>
-<table>
-  <tr><th>Hall</th><th>Customer</th><th>Event date</th><th>Guests</th><th>Total</th><th>Source</th><th>Status</th><th></th></tr>
-  <% bookings.forEach(function(b){ %>
-    <tr>
-      <td><%= b.hall.name %></td>
-      <td><%= b.customer.name %><div class="muted"><%= b.customer.email %></div></td>
-      <td><%= new Date(b.eventDate).toISOString().slice(0,10) %></td>
-      <td><%= b.guestCount %></td>
-      <td><%= money(b.totalCents) %></td>
-      <td class="muted"><%= b.source %></td>
-      <td><span class="pill <%= b.status === 'confirmed' ? 'ok' : (b.status === 'cancelled' ? 'bad' : 'warn') %>"><%= b.status %></span></td>
-      <td>
-        <% if (ctx.perms.includes('booking:update')) { %>
-        <form class="inline" method="post" action="/dashboard/bookings/<%= b.id %>/status">
-          <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
-          <select name="status" style="width:110px">
-            <% ['pending','confirmed','cancelled','completed'].forEach(function(s){ %>
-              <option value="<%= s %>" <%= b.status === s ? 'selected' : '' %>><%= s %></option>
-            <% }) %>
-          </select>
-          <button class="btn-ghost btn-sm" type="submit">Save</button>
-        </form>
-        <% } %>
-      </td>
-    </tr>
-  <% }) %>
-</table>
-<% if (bookings.length === 0) { %><p class="muted">No bookings yet.</p><% } %>
-<%- include('../partials/foot') %>
+<%- include('../partials/app-head', { title: t('dash.bookings.title'), ctx: ctx }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('dash.bookings.title') %></h1>
+    <p class="page-head__sub"><%= t('dash.bookings.sub') %></p>
+  </div>
+  <span class="badge"><%= t('account.table.total') %>: <%= fmt.num(bookings.length) %></span>
+</div>
+
+<% if (bookings.length === 0) { %>
+  <div class="empty">
+    <div class="empty__icon"><%- icon('calendar') %></div>
+    <div class="empty__title"><%= t('dash.bookings.empty') %></div>
+  </div>
+<% } else { %>
+  <div class="card card--flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('account.table.hall') %></th>
+            <th><%= t('dash.customers.title') %></th>
+            <th><%= t('account.table.date') %></th>
+            <th><%= t('account.table.guests') %></th>
+            <th><%= t('account.table.total') %></th>
+            <th><%= t('dash.bookings.source') %></th>
+            <th><%= t('common.status') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bookings.forEach(function(booking) { %>
+            <tr>
+              <td class="table__primary"><%= L.name(booking.hall) %></td>
+              <td>
+                <div><%= booking.customer.name %></div>
+                <div class="table__sub"><%= booking.customer.email %></div>
+              </td>
+              <td class="nowrap"><%= fmt.date(booking.eventDate) %></td>
+              <td><%= fmt.num(booking.guestCount) %></td>
+              <td class="nowrap"><%= fmt.money(booking.totalCents) %></td>
+              <td class="muted"><%= t('source.' + booking.source) %></td>
+              <td>
+                <% if (ctx.perms.includes('booking:update')) { %>
+                  <form class="inline-form" method="post" action="/dashboard/bookings/<%= booking.id %>/status">
+                    <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+                    <select class="select select--inline" name="status" aria-label="<%= t('common.status') %>">
+                      <% ['pending', 'confirmed', 'cancelled', 'completed'].forEach(function(status) { %>
+                        <option value="<%= status %>" <%= booking.status === status ? 'selected' : '' %>><%= t('status.' + status) %></option>
+                      <% }) %>
+                    </select>
+                    <button class="btn btn--ghost btn--sm" type="submit"><%= t('dash.bookings.update') %></button>
+                  </form>
+                <% } else { %>
+                  <span class="badge <%= badgeClass(booking.status) %>"><%= t('status.' + booking.status) %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+<%- include('../partials/app-foot') %>

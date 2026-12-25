@@ -1,13 +1,24 @@
-<%- include('partials/head', { title: 'Awaiting approval' }) %>
-<h1>Almost there</h1>
-<% if (tenant) { %>
-  <div class="card" style="max-width:560px">
-    <p><strong><%= tenant.name %></strong> is registered and waiting for platform approval.</p>
-    <p class="muted">Status: <span class="pill warn"><%= tenant.status %></span></p>
-    <p class="muted">While you wait you can still prepare halls in your dashboard — they just won't appear publicly until the business is approved.</p>
-    <a class="btn" href="/dashboard?tenant=<%= tenant.id %>">Open my dashboard</a>
+<%- include('partials/head', { title: t('pending.title') }) %>
+<div class="container section">
+  <div class="card card--pad" style="max-width: 640px; margin-inline: auto">
+    <% if (tenant) { %>
+      <span class="badge badge--warn badge--dot"><%= t('status.' + tenant.status) %></span>
+      <h1 style="margin-block-start: var(--s-3)"><%= t('pending.title') %></h1>
+      <p class="muted" style="margin-block-start: var(--s-2)"><%= t('pending.sub') %></p>
+      <div class="list-row" style="margin-block-start: var(--s-4)">
+        <span class="strong"><%= L.name(tenant) %></span>
+        <span class="badge badge--warn"><%= t('status.' + tenant.status) %></span>
+      </div>
+      <p class="muted" style="margin-block-start: var(--s-3)"><%= t('pending.note') %></p>
+      <div class="cluster" style="margin-block-start: var(--s-5)">
+        <a class="btn btn--primary" href="/dashboard?tenant=<%= tenant.id %>"><span><%= t('pending.dashboard') %></span><%- icon('arrowRight') %></a>
+        <a class="btn btn--ghost" href="/"><%= t('common.browseHalls') %></a>
+      </div>
+    <% } else { %>
+      <h1><%= t('pending.title') %></h1>
+      <p class="muted" style="margin-block-start: var(--s-2)"><%= t('pending.none') %></p>
+      <div style="margin-block-start: var(--s-4)"><a class="btn btn--primary" href="/onboarding"><%= t('pending.register') %></a></div>
+    <% } %>
   </div>
-<% } else { %>
-  <p class="muted">No business selected. <a href="/onboarding">Register one</a>.</p>
-<% } %>
+</div>
 <%- include('partials/foot') %>

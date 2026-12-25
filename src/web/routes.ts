@@ -16,6 +16,7 @@ import {
   listPlans,
   listTenantsWithBilling,
   membershipsForUser,
+  publicStats,
   searchPublicHalls,
   setTenantStatus,
   updateTenantCommission,
@@ -29,6 +30,8 @@ import { parseJsonArray, parseJsonObject, toJson } from '../lib/json';
 import { hashPassword, verifyPassword } from '../lib/password';
 import { signToken } from '../lib/tokens';
 import { permissionsFor, roleHasPermission, type Permission, type TenantRole } from '../rbac';
+import { hasKey } from '../i18n';
+import { LANG_COOKIE } from '../middleware/locale';
 import { createPublicBooking } from '../services/booking';
 import { acceptInvite, inviteEmployee, registerTenant } from '../services/onboarding';
 import { setTenantPlan } from '../services/subscription';
@@ -85,24 +88,51 @@ function needsUser(req: Request, res: Response): boolean {
   return false;
 }
 
-function flash(req: Request) {
-  return {
-    ok: typeof req.query.ok === 'string' ? req.query.ok : null,
-    err: typeof req.query.err === 'string' ? req.query.err : null,
-  };
-}
-
+/**
+ * Page locals. Flash messages (ok/err) are resolved by the locale middleware from
+ * dictionary keys, so no user-facing English string is written in a route.
+ */
 function base(req: Request, extra: Record<string, unknown> = {}) {
   return {
     user: req.auth ?? null,
     currency: config.currency,
     money: (cents: number) => formatCents(cents, config.currency),
-    ...flash(req),
     ...extra,
   };
 }
 
+/** AppError code -> dictionary key, so the flash is translated at render time. */
+function errKey(error: unknown): string {
+  if (error instanceof AppError) {
+    const key = `err.${error.code}`;
+    if (hasKey('en', key)) return key;
+  }
+  return 'err.GENERIC';
+}
+
 const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/* -------------------------------------------------------------- locale + plans */
+
+/** The switcher writes a cookie and returns to the same page. */
+webRouter.get('/lang/:locale', (req, res) => {
+  const target = req.params.locale === 'ar' ? 'ar' : 'en';
+  res.cookie(LANG_COOKIE, target, {
+    maxAge: 365 * 24 * 60 * 60 * 1000,
+    sameSite: 'lax',
+    httpOnly: false,
+  });
+  const next = typeof req.query.next === 'string' && req.query.next.startsWith('/') ? req.query.next : '/';
+  res.redirect(next);
+});
+
+webRouter.get(
+  '/plans',
+  asyncHandler(async (req, res) => {
+    const plans = await listPlans();
+    res.render('plans', base(req, { plans }));
+  }),
+);
 
 /* ------------------------------------------------------------------ public */
 
@@ -114,9 +144,22 @@ webRouter.get(
     const date = typeof req.query.date === 'string' && req.query.date ? new Date(req.query.date) : undefined;
     const q = typeof req.query.q === 'string' ? req.query.q : undefined;
 
-    const result = await searchPublicHalls({ city, minCapacity, date, q, pageSize: 12 });
-    const plans = await listPlans();
-    res.render('home', base(req, { result, plans, filters: { city, minCapacity, date, q }, todayIso }));
+    const page = Number(req.query.page) > 0 ? Number(req.query.page) : 1;
+    const [result, plans, stats] = await Promise.all([
+      searchPublicHalls({ city, minCapacity, date, q, page, pageSize: 9 }),
+      listPlans(),
+      publicStats(),
+    ]);
+    const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+    res.render('home', base(req, {
+      result,
+      plans,
+      stats,
+      totalPages,
+      page,
+      filters: { city, minCapacity, date, q },
+      todayIso,
+    }));
   }),
 );
 
@@ -125,7 +168,7 @@ webRouter.get(
   asyncHandler(async (req, res) => {
     const hall = await getPublicHall(req.params.hallId);
     if (!hall) throw new NotFoundError('Hall not found');
-    res.render('hall', base(req, { hall, todayIso, error: null }));
+    res.render('hall', base(req, { hall, todayIso, errorKey: null }));
   }),
 );
 
@@ -153,10 +196,9 @@ webRouter.post(
         customerPhone: req.body.customerPhone ? String(req.body.customerPhone) : null,
         source: 'public',
       });
-      res.redirect(`/account?ok=${encodeURIComponent(`Booking request sent (#${booking.id.slice(-6)})`)}`);
+      res.redirect(`/account?ok=flash.bookingSent&arg=${encodeURIComponent(booking.id.slice(-6))}`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not place the booking';
-      res.status(400).render('hall', base(req, { hall, todayIso, error: message }));
+      res.status(400).render('hall', base(req, { hall, todayIso, errorKey: errKey(error) }));
     }
   }),
 );
@@ -173,7 +215,7 @@ webRouter.get(
 /* -------------------------------------------------------------------- auth */
 
 webRouter.get('/login', (req, res) => {
-  res.render('login', base(req, { next: req.query.next ?? '/' }));
+  res.render('login', base(req, { next: req.query.next ?? '/', demoPassword: config.demoPassword, errorKey: null }));
 });
 
 webRouter.post(
@@ -185,7 +227,11 @@ webRouter.post(
 
     const user = await findUserByEmail(email);
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
-      res.status(401).render('login', base(req, { next: next ?? '/', error: 'Invalid email or password' }));
+      res.status(401).render('login', base(req, {
+        next: next ?? '/',
+        demoPassword: config.demoPassword,
+        errorKey: 'auth.login.errorInvalid',
+      }));
       return;
     }
     res.cookie(config.cookieName, signToken({ sub: user.id, admin: user.isPlatformAdmin }), {
@@ -210,7 +256,7 @@ webRouter.post('/logout', (_req, res) => {
 });
 
 webRouter.get('/register', (req, res) => {
-  res.render('register', base(req, { next: req.query.next ?? '/account' }));
+  res.render('register', base(req, { next: req.query.next ?? '/account', errorKey: null }));
 });
 
 webRouter.post(
@@ -220,11 +266,11 @@ webRouter.post(
     const email = String(req.body.email ?? '').trim();
     const password = String(req.body.password ?? '');
     if (name.length < 2 || !email.includes('@') || password.length < 8) {
-      res.status(422).render('register', base(req, { next: '/account', error: 'Name, a valid email and an 8+ character password are required' }));
+      res.status(422).render('register', base(req, { next: '/account', errorKey: 'auth.register.errorFields' }));
       return;
     }
     if (await findUserByEmail(email)) {
-      res.status(409).render('register', base(req, { next: '/account', error: 'That email is already registered' }));
+      res.status(409).render('register', base(req, { next: '/account', errorKey: 'auth.register.errorExists' }));
       return;
     }
     const user = await createUser({ email, passwordHash: await hashPassword(password), name });
@@ -234,12 +280,12 @@ webRouter.post(
       secure: config.isProd,
       maxAge: config.tokenTtlSeconds * 1000,
     });
-    res.redirect('/account?ok=' + encodeURIComponent('Account created'));
+    res.redirect('/account?ok=flash.accountCreated');
   }),
 );
 
 webRouter.get('/onboarding', (req, res) => {
-  res.render('onboarding', base(req, { error: null }));
+  res.render('onboarding', base(req, { errorKey: null }));
 });
 
 webRouter.post(
@@ -265,8 +311,7 @@ webRouter.post(
       }
       res.redirect(`/pending?tenant=${tenant.id}`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not submit your business';
-      res.status(400).render('onboarding', base(req, { error: message }));
+      res.status(400).render('onboarding', base(req, { errorKey: errKey(error) }));
     }
   }),
 );
@@ -286,7 +331,7 @@ webRouter.get(
   asyncHandler(async (req, res) => {
     const invite = await findInviteByToken(req.params.token);
     if (!invite) throw new NotFoundError('Invite not found');
-    res.render('invite', base(req, { invite, error: null }));
+    res.render('invite', base(req, { invite, errorKey: null }));
   }),
 );
 
@@ -307,10 +352,9 @@ webRouter.post(
         secure: config.isProd,
         maxAge: config.tokenTtlSeconds * 1000,
       });
-      res.redirect(`/dashboard?tenant=${invite.tenantId}&ok=${encodeURIComponent('You joined the team')}`);
+      res.redirect(`/dashboard?tenant=${invite.tenantId}&ok=flash.joinedTeam`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not accept the invite';
-      res.status(400).render('invite', base(req, { invite, error: message }));
+      res.status(400).render('invite', base(req, { invite, errorKey: errKey(error) }));
     }
   }),
 );
@@ -336,7 +380,8 @@ webRouter.post(
     const status = map[String(req.params.action)];
     if (!status) throw new NotFoundError('Unknown action');
     await setTenantStatus(req.params.tenantId, status, req.auth!.userId);
-    res.redirect(`/admin?ok=${encodeURIComponent(`Tenant ${status}`)}`);
+    const flashKey = status === 'suspended' ? 'flash.tenantSuspended' : status === 'rejected' ? 'flash.tenantRejected' : 'flash.tenantApproved';
+    res.redirect(`/admin?ok=${flashKey}`);
   }),
 );
 
@@ -347,11 +392,11 @@ webRouter.post(
     if (!req.auth!.isPlatformAdmin) throw new ForbiddenError('Platform admin access required');
     const rate = Number(req.body.commissionRate);
     if (!Number.isFinite(rate) || rate < 0 || rate > 0.5) {
-      res.redirect('/admin?err=' + encodeURIComponent('Commission must be between 0 and 0.5'));
+      res.redirect('/admin?err=err.VALIDATION_ERROR');
       return;
     }
     await updateTenantCommission(req.params.tenantId, rate, req.auth!.userId);
-    res.redirect('/admin?ok=' + encodeURIComponent('Commission updated'));
+    res.redirect('/admin?ok=flash.commissionUpdated');
   }),
 );
 
@@ -367,10 +412,9 @@ webRouter.post(
         period: req.body.period === 'annual' ? 'annual' : 'monthly',
         status: req.body.status === 'expired' ? 'expired' : 'active',
       });
-      res.redirect('/admin?ok=' + encodeURIComponent('Subscription updated'));
+      res.redirect('/admin?ok=flash.subscriptionUpdated');
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not update the subscription';
-      res.redirect('/admin?err=' + encodeURIComponent(message));
+      res.redirect(`/admin?err=${errKey(error)}`);
     }
   }),
 );
@@ -494,10 +538,9 @@ webRouter.post(
           ),
         },
       });
-      res.redirect(`/dashboard/halls?tenant=${tenantId}&ok=${encodeURIComponent('Hall created as draft')}`);
+      res.redirect(`/dashboard/halls?tenant=${tenantId}&ok=flash.hallCreated`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not create the hall';
-      res.redirect(`/dashboard/halls?tenant=${tenantId}&err=${encodeURIComponent(message)}`);
+      res.redirect(`/dashboard/halls?tenant=${tenantId}&err=${errKey(error)}`);
     }
   }),
 );
@@ -509,12 +552,12 @@ webRouter.post(
     const ctx = await loadTenant(req, String(req.body.tenant ?? ''));
     requireCan(req, ctx, 'hall:publish');
     if (!hasFeature(ctx.entitlements, 'public_listing')) {
-      res.redirect(`/dashboard/halls?tenant=${ctx.tenant.id}&err=${encodeURIComponent('Your plan does not include public listing')}`);
+      res.redirect(`/dashboard/halls?tenant=${ctx.tenant.id}&err=err.PLAN_LIMIT_REACHED`);
       return;
     }
     const status = req.body.status === 'hidden' ? 'hidden' : 'published';
     await ctx.scope.hall.update({ where: { id: req.params.hallId }, data: { status } });
-    res.redirect(`/dashboard/halls?tenant=${ctx.tenant.id}&ok=${encodeURIComponent(`Hall ${status}`)}`);
+    res.redirect(`/dashboard/halls?tenant=${ctx.tenant.id}&ok=${status === 'hidden' ? 'flash.hallHidden' : 'flash.hallPublished'}`);
   }),
 );
 
@@ -525,7 +568,7 @@ webRouter.post(
     const ctx = await loadTenant(req, String(req.body.tenant ?? ''));
     requireCan(req, ctx, 'hall:delete');
     await ctx.scope.hall.delete({ where: { id: req.params.hallId } });
-    res.redirect(`/dashboard/halls?tenant=${ctx.tenant.id}&ok=${encodeURIComponent('Hall deleted')}`);
+    res.redirect(`/dashboard/halls?tenant=${ctx.tenant.id}&ok=flash.hallDeleted`);
   }),
 );
 
@@ -556,10 +599,9 @@ webRouter.post(
         throw new AppError(422, 'VALIDATION_ERROR', 'Unknown status');
       }
       await ctx.scope.booking.update({ where: { id: req.params.bookingId }, data: { status } });
-      res.redirect(`/dashboard/bookings?tenant=${ctx.tenant.id}&ok=${encodeURIComponent('Booking updated')}`);
+      res.redirect(`/dashboard/bookings?tenant=${ctx.tenant.id}&ok=flash.bookingUpdated`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not update the booking';
-      res.redirect(`/dashboard/bookings?tenant=${ctx.tenant.id}&err=${encodeURIComponent(message)}`);
+      res.redirect(`/dashboard/bookings?tenant=${ctx.tenant.id}&err=${errKey(error)}`);
     }
   }),
 );
@@ -594,10 +636,9 @@ webRouter.post(
           notes: String(req.body.notes ?? ''),
         },
       });
-      res.redirect(`/dashboard/customers?tenant=${ctx.tenant.id}&ok=${encodeURIComponent('Customer added')}`);
+      res.redirect(`/dashboard/customers?tenant=${ctx.tenant.id}&ok=flash.customerAdded`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not add the customer';
-      res.redirect(`/dashboard/customers?tenant=${ctx.tenant.id}&err=${encodeURIComponent(message)}`);
+      res.redirect(`/dashboard/customers?tenant=${ctx.tenant.id}&err=${errKey(error)}`);
     }
   }),
 );
@@ -626,7 +667,7 @@ webRouter.post(
     const ctx = await loadTenant(req, String(req.body.tenant ?? ''));
     requireCan(req, ctx, 'tenant:manage_members');
     if (!hasFeature(ctx.entitlements, 'staff_accounts')) {
-      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&err=${encodeURIComponent('Staff accounts are not included in your plan')}`);
+      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&err=err.PLAN_LIMIT_REACHED`);
       return;
     }
     try {
@@ -636,10 +677,9 @@ webRouter.post(
         role: req.body.role === 'tenant_manager' ? 'tenant_manager' : 'tenant_staff',
         invitedByUserId: req.auth!.userId,
       });
-      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&ok=${encodeURIComponent(`Invite link: /invite/${invite.token}`)}`);
+      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&ok=flash.inviteCreated&arg=${encodeURIComponent(`/invite/${invite.token}`)}`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not create the invite';
-      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&err=${encodeURIComponent(message)}`);
+      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&err=${errKey(error)}`);
     }
   }),
 );
@@ -656,10 +696,9 @@ webRouter.post(
         throw new AppError(403, 'OWNER_IMMUTABLE', 'The owner cannot be removed');
       }
       await ctx.scope.membership.delete({ where: { id: member.id } });
-      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&ok=${encodeURIComponent('Member removed')}`);
+      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&ok=flash.memberRemoved`);
     } catch (error) {
-      const message = error instanceof AppError ? error.message : 'Could not remove the member';
-      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&err=${encodeURIComponent(message)}`);
+      res.redirect(`/dashboard/employees?tenant=${ctx.tenant.id}&err=${errKey(error)}`);
     }
   }),
 );
@@ -689,7 +728,7 @@ webRouter.post(
     const data: Record<string, unknown> = {};
     if (req.body.tagline !== undefined) {
       if (!hasFeature(ctx.entitlements, 'custom_branding')) {
-        res.redirect(`/dashboard/settings?tenant=${ctx.tenant.id}&err=${encodeURIComponent('Custom branding is not in your plan')}`);
+        res.redirect(`/dashboard/settings?tenant=${ctx.tenant.id}&err=err.PLAN_LIMIT_REACHED`);
         return;
       }
       data.branding = toJson({
@@ -706,7 +745,7 @@ webRouter.post(
       });
     }
     if (Object.keys(data).length > 0) await ctx.scope.update(data);
-    res.redirect(`/dashboard/settings?tenant=${ctx.tenant.id}&ok=${encodeURIComponent('Settings saved')}`);
+    res.redirect(`/dashboard/settings?tenant=${ctx.tenant.id}&ok=flash.settingsSaved`);
   }),
 );
 
@@ -717,7 +756,7 @@ webRouter.get(
     const ctx = await loadTenant(req, String(req.query.tenant ?? ''));
     requireCan(req, ctx, 'analytics:read');
     if (!hasFeature(ctx.entitlements, 'analytics')) {
-      res.redirect(`/dashboard?tenant=${ctx.tenant.id}&err=${encodeURIComponent('Analytics is not included in your plan')}`);
+      res.redirect(`/dashboard?tenant=${ctx.tenant.id}&err=err.PLAN_LIMIT_REACHED`);
       return;
     }
     const byStatus = await ctx.scope.booking.groupBy({ by: ['status'], _count: { _all: true } });

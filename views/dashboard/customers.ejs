@@ -1,26 +1,71 @@
-<%- include('../partials/head', { title: 'Customers' }) %>
-<h1>Customers</h1>
-<%- include('../partials/dash-nav', { ctx: ctx }) %>
-<p class="lede">Your own customer list. The same person booking another business is a separate record there.</p>
-
-<% if (ctx.perms.includes('customer:write')) { %>
-<form class="card" method="post" action="/dashboard/customers">
-  <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
-  <div class="grid">
-    <div><label>Name</label><input name="name" required /></div>
-    <div><label>Email</label><input name="email" type="email" required /></div>
-    <div><label>Phone</label><input name="phone" /></div>
-    <div><label>Notes</label><input name="notes" /></div>
+<%- include('../partials/app-head', { title: t('dash.customers.title'), ctx: ctx }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('dash.customers.title') %></h1>
+    <p class="page-head__sub"><%= t('dash.customers.sub') %></p>
   </div>
-  <div style="margin-top:12px"><button type="submit">Add customer</button></div>
-</form>
+  <span class="badge"><%= fmt.num(customers.length) %></span>
+</div>
+
+<% if (customers.length === 0) { %>
+  <div class="empty">
+    <div class="empty__icon"><%- icon('users') %></div>
+    <div class="empty__title"><%= t('dash.customers.empty') %></div>
+  </div>
+<% } else { %>
+  <div class="card card--flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('common.name') %></th>
+            <th><%= t('common.email') %></th>
+            <th><%= t('common.phone') %></th>
+            <th><%= t('common.created') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% customers.forEach(function(customer) { %>
+            <tr>
+              <td class="table__primary"><%= customer.name %></td>
+              <td><%= customer.email %></td>
+              <td class="nowrap"><%= fmt.phone(customer.phone) %></td>
+              <td class="muted nowrap"><%= fmt.date(customer.createdAt) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 <% } %>
 
-<h2><%= customers.length %> customer(s)</h2>
-<table>
-  <tr><th>Name</th><th>Email</th><th>Phone</th><th>Added</th></tr>
-  <% customers.forEach(function(c){ %>
-    <tr><td><%= c.name %></td><td><%= c.email %></td><td><%= c.phone || '—' %></td><td class="muted"><%= new Date(c.createdAt).toISOString().slice(0,10) %></td></tr>
-  <% }) %>
-</table>
-<%- include('../partials/foot') %>
+<% if (ctx.perms.includes('customer:write')) { %>
+  <div class="card card--pad" style="margin-block-start: var(--s-6)">
+    <h2 class="card__title"><%= t('dash.customers.addTitle') %></h2>
+    <form method="post" action="/dashboard/customers" style="margin-block-start: var(--s-4)">
+      <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+      <div class="form-grid">
+        <div class="field">
+          <label class="label" for="c-name"><%= t('common.name') %></label>
+          <input class="input" id="c-name" name="name" required />
+        </div>
+        <div class="field">
+          <label class="label" for="c-email"><%= t('common.email') %></label>
+          <input class="input" id="c-email" name="email" type="email" required />
+        </div>
+        <div class="field">
+          <label class="label" for="c-phone"><%= t('common.phone') %> <span class="label__opt">(<%= t('common.optional') %>)</span></label>
+          <input class="input" id="c-phone" name="phone" />
+        </div>
+        <div class="field">
+          <label class="label" for="c-notes"><%= t('common.notes') %> <span class="label__opt">(<%= t('common.optional') %>)</span></label>
+          <input class="input" id="c-notes" name="notes" />
+        </div>
+      </div>
+      <div class="form-actions" style="margin-block-start: var(--s-4)">
+        <button class="btn btn--primary" type="submit"><%- icon('plus') %><span><%= t('common.add') %></span></button>
+      </div>
+    </form>
+  </div>
+<% } %>
+<%- include('../partials/app-foot') %>

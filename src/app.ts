@@ -4,6 +4,7 @@ import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import './http/types';
 import { authenticate } from './middleware/auth';
+import { localeMiddleware } from './middleware/locale';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { openApiDocument } from './openapi';
 import { adminRouter } from './routes/admin';
@@ -21,6 +22,8 @@ export function createApp(): express.Express {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());
+  app.use('/assets', express.static(path.resolve(process.cwd(), 'public'), { maxAge: '7d' }));
+  app.use(localeMiddleware);
   app.use(authenticate);
 
   app.get('/health', (_req, res) => res.json({ status: 'ok', uptime: process.uptime() }));
@@ -39,10 +42,9 @@ export function createApp(): express.Express {
   app.use((req, res) => {
     res.status(404).render('error', {
       status: 404,
-      message: 'Page not found',
+      titleKey: 'err.page404.title',
+      textKey: 'err.page404.text',
       user: req.auth ?? null,
-      ok: null,
-      err: null,
     });
   });
 

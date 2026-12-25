@@ -1,16 +1,51 @@
-<%- include('../partials/head', { title: 'Analytics' }) %>
-<h1>Analytics</h1>
-<%- include('../partials/dash-nav', { ctx: ctx }) %>
-<div class="grid">
-  <div class="card"><div class="muted">Halls</div><div class="stat"><%= halls %></div></div>
-  <div class="card"><div class="muted">Customers</div><div class="stat"><%= customers %></div></div>
-  <div class="card"><div class="muted">Confirmed GMV</div><div class="stat"><%= money(gmvCents) %></div></div>
-  <div class="card"><div class="muted">Commission due</div><div class="stat"><%= money(Math.round(gmvCents * ctx.tenant.commissionRate)) %></div></div>
+<%- include('../partials/app-head', { title: t('dash.analytics.title'), ctx: ctx }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('dash.analytics.title') %></h1>
+    <p class="page-head__sub"><%= t('dash.analytics.sub') %></p>
+  </div>
 </div>
-<h2>Bookings by status</h2>
-<table>
-  <tr><th>Status</th><th>Count</th></tr>
-  <% byStatus.forEach(function(row){ %><tr><td><%= row.status %></td><td><%= row.count %></td></tr><% }) %>
-</table>
-<% if (byStatus.length === 0) { %><p class="muted">No bookings yet.</p><% } %>
-<%- include('../partials/foot') %>
+
+<div class="grid grid--stats">
+  <div class="card stat stat--accent">
+    <div class="stat__label"><%= t('dash.stat.halls') %></div>
+    <div class="stat__value"><%= fmt.num(halls) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('dash.stat.customers') %></div>
+    <div class="stat__value"><%= fmt.num(customers) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('dash.stat.gmv') %></div>
+    <div class="stat__value"><%= fmt.money(gmvCents) %></div>
+  </div>
+  <div class="card stat">
+    <div class="stat__label"><%= t('dash.analytics.commissionDue') %></div>
+    <div class="stat__value"><%= fmt.money(Math.round(gmvCents * ctx.tenant.commissionRate)) %></div>
+    <div class="stat__hint"><%= fmt.percent(ctx.tenant.commissionRate) %></div>
+  </div>
+</div>
+
+<h2 style="margin-block-start: var(--s-6)"><%= t('dash.analytics.byStatus') %></h2>
+<% if (byStatus.length === 0) { %>
+  <p class="muted" style="margin-block-start: var(--s-2)"><%= t('dash.analytics.empty') %></p>
+<% } else { %>
+  <%
+    var total = byStatus.reduce(function (sum, row) { return sum + row.count; }, 0);
+  %>
+  <div class="card card--pad" style="margin-block-start: var(--s-3)">
+    <div class="stack">
+      <% byStatus.forEach(function(row) { %>
+        <% var pct = total > 0 ? Math.round((row.count / total) * 100) : 0; %>
+        <div>
+          <div class="between">
+            <span class="badge <%= badgeClass(row.status) %>"><%= t('status.' + row.status) %></span>
+            <span class="muted"><%= fmt.num(row.count) %> · <%= fmt.percent(pct / 100) %></span>
+          </div>
+          <div class="meter" style="margin-block-start: 6px"><div class="meter__fill" style="width: <%= pct %>%"></div></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+<% } %>
+<%- include('../partials/app-foot') %>

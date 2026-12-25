@@ -1,33 +1,68 @@
-<%- include('../partials/head', { title: 'Settings' }) %>
-<h1>Settings</h1>
-<%- include('../partials/dash-nav', { ctx: ctx }) %>
-
-<% if (!canEdit) { %><div class="flash err">Your role can view settings but not change them.</div><% } %>
-
-<form class="card" method="post" action="/dashboard/settings">
-  <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
-  <h3>Branding</h3>
-  <% if (!canBrand) { %><p class="muted">Custom branding needs the <strong>custom_branding</strong> feature (Professional and up). Saving this will be refused.</p><% } %>
-  <div class="grid">
-    <div><label>Tagline</label><input name="tagline" value="<%= branding.tagline || '' %>" <%= canEdit ? '' : 'disabled' %> /></div>
-    <div><label>Primary color</label><input name="primaryColor" value="<%= branding.primaryColor || '#7c3aed' %>" <%= canEdit ? '' : 'disabled' %> /></div>
+<%- include('../partials/app-head', { title: t('dash.settings.title'), ctx: ctx }) %>
+<div class="page-head">
+  <div>
+    <h1 class="page-head__title"><%= t('dash.settings.title') %></h1>
+    <p class="page-head__sub"><%= t('dash.settings.sub') %></p>
   </div>
-  <h3 style="margin-top:18px">Preferences</h3>
-  <div class="grid">
-    <div><label>Currency</label><input name="currency" value="<%= settings.currency || currency %>" <%= canEdit ? '' : 'disabled' %> /></div>
-    <div><label>Cancellation policy</label><input name="cancellationPolicy" value="<%= settings.cancellationPolicy || '' %>" <%= canEdit ? '' : 'disabled' %> /></div>
-  </div>
-  <% if (canEdit) { %><div style="margin-top:14px"><button type="submit">Save settings</button></div><% } %>
-</form>
+</div>
 
-<h2>Business profile</h2>
-<table>
-  <tr><th>Name</th><td><%= ctx.tenant.name %></td></tr>
-  <tr><th>Slug</th><td><%= ctx.tenant.slug %></td></tr>
-  <tr><th>Status</th><td><%= ctx.tenant.status %></td></tr>
-  <tr><th>Contact</th><td><%= ctx.tenant.contactEmail %></td></tr>
-  <tr><th>Plan</th><td><%= ctx.entitlements.planName %> (<%= ctx.entitlements.subscriptionStatus %>)</td></tr>
-  <tr><th>Renews</th><td><%= ctx.entitlements.currentPeriodEnd ? new Date(ctx.entitlements.currentPeriodEnd).toISOString().slice(0,10) : '—' %></td></tr>
-  <tr><th>Features</th><td><% ctx.entitlements.features.forEach(function(f){ %><span class="pill"><%= f %></span> <% }) %></td></tr>
-</table>
-<%- include('../partials/foot') %>
+<% if (!canEdit) { %>
+  <div class="alert alert--warn" role="status"><%- icon('alert') %><div class="alert__body"><%= t('dash.settings.readOnly') %></div></div>
+<% } %>
+
+<div class="grid grid--2" style="margin-block-start: var(--s-4)">
+  <form class="card card--pad" method="post" action="/dashboard/settings">
+    <input type="hidden" name="tenant" value="<%= ctx.tenant.id %>" />
+    <h2 class="card__title"><%= t('dash.settings.branding') %></h2>
+    <% if (!canBrand) { %>
+      <p class="muted" style="margin-block-start: var(--s-2)"><%= t('dash.settings.brandingLocked') %></p>
+    <% } %>
+    <div class="form-grid" style="margin-block-start: var(--s-4)">
+      <div class="field">
+        <label class="label" for="s-tagline"><%= t('dash.settings.tagline') %></label>
+        <input class="input" id="s-tagline" name="tagline" value="<%= branding.tagline || '' %>" <%= canEdit ? '' : 'disabled' %> />
+      </div>
+      <div class="field">
+        <label class="label" for="s-color"><%= t('dash.settings.color') %></label>
+        <input class="input" id="s-color" name="primaryColor" value="<%= branding.primaryColor || '#7c3aed' %>" <%= canEdit ? '' : 'disabled' %> />
+      </div>
+    </div>
+    <h2 class="card__title" style="margin-block-start: var(--s-5)"><%= t('dash.settings.preferences') %></h2>
+    <div class="form-grid" style="margin-block-start: var(--s-4)">
+      <div class="field">
+        <label class="label" for="s-currency"><%= t('dash.settings.currency') %></label>
+        <input class="input" id="s-currency" name="currency" value="<%= settings.currency || currency %>" <%= canEdit ? '' : 'disabled' %> />
+      </div>
+      <div class="field">
+        <label class="label" for="s-policy"><%= t('dash.settings.policy') %></label>
+        <input class="input" id="s-policy" name="cancellationPolicy" value="<%= settings.cancellationPolicy || '' %>" <%= canEdit ? '' : 'disabled' %> />
+      </div>
+    </div>
+    <% if (canEdit) { %>
+      <div class="form-actions" style="margin-block-start: var(--s-4)">
+        <button class="btn btn--primary" type="submit"><%- icon('check') %><span><%= t('dash.settings.save') %></span></button>
+      </div>
+    <% } %>
+  </form>
+
+  <div class="card card--pad">
+    <h2 class="card__title"><%= t('dash.settings.profile') %></h2>
+    <dl class="kv" style="margin-block-start: var(--s-4)">
+      <dt><%= t('common.name') %></dt><dd><%= L.name(ctx.tenant) %></dd>
+      <dt><%= t('common.city') %></dt><dd><%= L.city(ctx.tenant) || t('common.notSet') %></dd>
+      <dt><%= t('common.status') %></dt><dd><span class="badge <%= badgeClass(ctx.tenant.status) %>"><%= t('status.' + ctx.tenant.status) %></span></dd>
+      <dt><%= t('common.email') %></dt><dd><%= ctx.tenant.contactEmail %></dd>
+      <dt><%= t('dash.settings.plan') %></dt><dd><%= L.planName({ name: ctx.entitlements.planName, code: ctx.entitlements.planCode }) %></dd>
+      <dt><%= t('common.status') %></dt><dd><span class="badge <%= ctx.entitlements.isLive ? 'badge--ok' : 'badge--bad' %>"><%= t('status.' + ctx.entitlements.subscriptionStatus) %></span></dd>
+      <dt><%= t('common.renews') %></dt><dd><%= ctx.entitlements.currentPeriodEnd ? fmt.date(ctx.entitlements.currentPeriodEnd) : t('common.notSet') %></dd>
+    </dl>
+    <h2 class="card__title" style="margin-block-start: var(--s-5)"><%= t('dash.settings.features') %></h2>
+    <div class="tag-list" style="margin-block-start: var(--s-3)">
+      <% if (ctx.entitlements.features.length === 0) { %><span class="muted"><%= t('common.notSet') %></span><% } %>
+      <% ctx.entitlements.features.forEach(function(feature) { %>
+        <span class="chip"><%- icon('check', 'icon--sm') %><%= t('feature.' + feature) %></span>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/app-foot') %>

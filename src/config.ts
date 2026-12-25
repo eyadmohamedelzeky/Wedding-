@@ -17,6 +17,8 @@ export const config = {
   tokenTtlSeconds: 60 * 60 * 12,
   cookieName: 'whs_token',
   currency: process.env.CURRENCY ?? 'EGP',
+  /** Password shared by the seeded demo accounts; shown on the login page. */
+  demoPassword: process.env.DEMO_PASSWORD ?? 'Password123!',
 };
 
 export type AppConfig = typeof config;

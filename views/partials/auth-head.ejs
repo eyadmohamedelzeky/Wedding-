@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="<%= locale %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= typeof title !== 'undefined' && title ? title + ' · ' + t('app.name') : t('app.name') %></title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body class="<%= dir === 'rtl' ? 'rtl' : 'ltr' %>">
+<a class="skip-link" href="#main"><%= t('common.skip') %></a>
+<div class="auth-wrap">
+  <aside class="auth-aside">
+    <a class="brand on-dark" href="/">
+      <span class="brand__mark"><%- icon('rings') %></span>
+      <span class="brand__text">
+        <span class="brand__name"><%= t('app.name') %></span>
+        <span class="brand__tag"><%= t('app.tagline') %></span>
+      </span>
+    </a>
+    <div class="stack-lg">
+      <p class="auth-aside__quote"><%= t('auth.aside.quote') %></p>
+      <ul class="auth-aside__list">
+        <li class="auth-aside__item"><%- icon('check') %><span><%= t('auth.aside.point1') %></span></li>
+        <li class="auth-aside__item"><%- icon('check') %><span><%= t('auth.aside.point2') %></span></li>
+        <li class="auth-aside__item"><%- icon('check') %><span><%= t('auth.aside.point3') %></span></li>
+      </ul>
+    </div>
+    <div class="cluster"><%- include('lang') %><a class="btn btn--ghost btn--sm" href="/"><%= t('common.browseHalls') %></a></div>
+  </aside>
+  <main class="auth-panel" id="main">
+    <div class="auth-card">
+      <%- include('flash') %>
