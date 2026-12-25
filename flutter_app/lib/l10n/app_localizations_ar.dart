@@ -469,4 +469,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currencyLabel => 'ج.م';
+
+  @override
+  String get navBrowse => 'تصفح القاعات';
 }

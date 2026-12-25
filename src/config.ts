@@ -8,6 +8,8 @@ if (nodeEnv === 'production' && !process.env.JWT_SECRET) {
 }
 
 export const config = {
+  /** Who may call the API from a browser. `*` in development. */
+  corsOrigin: process.env.CORS_ORIGIN ?? '*',
   nodeEnv,
   isProd: nodeEnv === 'production',
   isTest: nodeEnv === 'test',

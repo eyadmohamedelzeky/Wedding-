@@ -988,6 +988,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'EGP'**
   String get currencyLabel;
+
+  /// No description provided for @navBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse halls'**
+  String get navBrowse;
 }
 
 class _AppLocalizationsDelegate

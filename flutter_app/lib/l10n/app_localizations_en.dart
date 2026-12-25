@@ -474,4 +474,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyLabel => 'EGP';
+
+  @override
+  String get navBrowse => 'Browse halls';
 }

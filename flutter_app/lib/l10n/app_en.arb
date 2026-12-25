@@ -193,5 +193,6 @@
   "errorPlanLimit": "Your plan does not include that.",
   "errorGeneric": "Something went wrong.",
   "errorRetry": "Try again",
-  "currencyLabel": "EGP"
+  "currencyLabel": "EGP",
+  "navBrowse": "Browse halls"
 }

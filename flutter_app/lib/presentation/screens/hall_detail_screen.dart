@@ -159,11 +159,28 @@ class _HallBody extends StatelessWidget {
         section(
           l10n.hallServices,
           hall.services
-              .map((service) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(service.displayName(arabic)),
-                    subtitle: Text(_unitLabel(l10n, service.unit)),
-                    trailing: Text(format.money(service.priceCents)),
+              .map((service) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(service.displayName(arabic),
+                                  style: theme.textTheme.bodyLarge),
+                              Text(
+                                _unitLabel(l10n, service.unit),
+                                style: theme.textTheme.bodySmall
+                                    ?.copyWith(color: theme.colorScheme.outline),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(format.money(service.priceCents), style: theme.textTheme.bodyLarge),
+                      ],
+                    ),
                   ))
               .toList(),
         ),

@@ -9,9 +9,12 @@ import '../../data/repositories/tenant_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../blocs/auth_cubit.dart';
 import '../blocs/locale_cubit.dart';
+import '../blocs/booking_cubit.dart';
 import '../blocs/tenant_cubit.dart';
 import 'admin_screen.dart';
+import 'booking_screen.dart';
 import 'catalogue_screen.dart';
+import 'hall_detail_screen.dart';
 import 'my_bookings_screen.dart';
 import 'tenant_bookings_screen.dart';
 import 'tenant_halls_screen.dart';
@@ -25,6 +28,9 @@ class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
     required this.session,
+    this.initialTab = 0,
+    this.demoScreen,
+    this.demoHallId,
     required this.catalogue,
     required this.bookings,
     required this.tenants,
@@ -32,6 +38,9 @@ class HomeShell extends StatefulWidget {
   });
 
   final Session session;
+  final int initialTab;
+  final String? demoScreen;
+  final String? demoHallId;
   final CatalogueRepository catalogue;
   final BookingRepository bookings;
   final TenantRepository tenants;
@@ -50,7 +59,39 @@ class _Destination {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+  late int _index = widget.initialTab;
+
+  @override
+  void initState() {
+    super.initState();
+    final screen = widget.demoScreen;
+    final hallId = widget.demoHallId;
+    if (screen != null && hallId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openDemoScreen(screen, hallId));
+    }
+  }
+
+  /// Demo builds only: open a hall or the booking form straight away, so the
+  /// app can be shown (or photographed) without walking the catalogue first.
+  Future<void> _openDemoScreen(String screen, String hallId) async {
+    if (!mounted) return;
+    try {
+      final hall = await widget.catalogue.hall(hallId);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => screen == 'booking'
+              ? BlocProvider<BookingCubit>(
+                  create: (_) => BookingCubit(repository: widget.bookings),
+                  child: BookingScreen(hall: hall),
+                )
+              : HallDetailScreen(hallId: hallId, catalogue: widget.catalogue, bookings: widget.bookings),
+        ),
+      );
+    } on Object {
+      // A demo screenshot is not worth crashing the app over.
+    }
+  }
 
   List<_Destination> _destinations() {
     final destinations = <_Destination>[];
@@ -96,7 +137,7 @@ class _HomeShellState extends State<HomeShell> {
 
     destinations
       ..add(_Destination(
-        (l10n) => l10n.navCatalogue,
+        (l10n) => l10n.navBrowse,
         Icons.storefront_outlined,
         () => CatalogueScreen(catalogue: widget.catalogue, bookings: widget.bookings),
       ))
@@ -144,7 +185,12 @@ class _HomeShellState extends State<HomeShell> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 840;
-        final current = destinations[_index.clamp(0, destinations.length - 1)];
+        // A bottom bar holds five destinations comfortably; the rail shows all
+        // of them, so a business on a phone gets its own five screens instead
+        // of seven squeezed labels.
+        final visible =
+            wide || destinations.length <= 5 ? destinations : destinations.take(5).toList();
+        final current = visible[_index.clamp(0, visible.length - 1)];
 
         if (wide) {
           return Scaffold(
@@ -152,10 +198,10 @@ class _HomeShellState extends State<HomeShell> {
             body: Row(
               children: [
                 NavigationRail(
-                  selectedIndex: _index.clamp(0, destinations.length - 1),
+                  selectedIndex: _index.clamp(0, visible.length - 1),
                   onDestinationSelected: (value) => setState(() => _index = value),
                   labelType: NavigationRailLabelType.all,
-                  destinations: destinations
+                  destinations: visible
                       .map((destination) => NavigationRailDestination(
                             icon: Icon(destination.icon),
                             label: Text(destination.label(l10n)),
@@ -173,9 +219,9 @@ class _HomeShellState extends State<HomeShell> {
           appBar: AppBar(title: Text(current.label(l10n)), actions: actions),
           body: body,
           bottomNavigationBar: NavigationBar(
-            selectedIndex: _index.clamp(0, destinations.length - 1),
+            selectedIndex: _index.clamp(0, visible.length - 1),
             onDestinationSelected: (value) => setState(() => _index = value),
-            destinations: destinations
+            destinations: visible
                 .map((destination) => NavigationDestination(
                       icon: Icon(destination.icon),
                       label: destination.label(l10n),

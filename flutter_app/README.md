@@ -60,6 +60,27 @@ Demo logins (password `Password123!` for all):
 | staff | `staff@demo.test` |
 | customer | `customer@demo.test` |
 
+## Demo build (screenshots and client demos)
+
+A normal build always opens on the login screen. A demo build can be driven from
+the page URL, which is how the screenshots in this repo were taken:
+
+```bash
+flutter build web --release --dart-define=DEMO_MODE=true
+# then open, for example:
+#   /?demo=customer@demo.test&lang=ar&tab=0
+#   /?demo=customer@demo.test&lang=ar&screen=hall&hall=<hallId>
+#   /?demo=owner@nilegrand.test&lang=ar&tab=0
+```
+
+`DEMO_MODE` is a compile-time flag (`lib/core/demo.dart`): without the define the
+constructor never reads the URL and the path is dead code. **Do not ship a demo
+build to a client** - it skips the login screen with the seeded demo password.
+Build without the define for anything real.
+
+The API sets permissive CORS (`CORS_ORIGIN`, default `*`) so a browser build on
+another port can call it; set `CORS_ORIGIN` to one origin in production.
+
 ## Versions
 
 Verified against **Flutter 3.50.4 / Dart 3.14.4** (stable, December 2026), with

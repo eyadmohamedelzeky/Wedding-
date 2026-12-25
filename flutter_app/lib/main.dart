@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app.dart';
 import 'core/api_client.dart';
+import 'core/demo.dart';
 import 'core/token_storage.dart';
 import 'data/repositories/admin_repository.dart';
 import 'data/repositories/auth_repository.dart';
@@ -23,9 +24,15 @@ Future<void> main() async {
   final authCubit = AuthCubit(repository: authRepository);
   client.onUnauthenticated = authCubit.onUnauthenticated;
 
-  final localeCubit = LocaleCubit(storage: storage);
-  await localeCubit.load();
-  await authCubit.restore();
+  final demo = DemoLaunch.fromUrl();
+  final localeCubit = LocaleCubit(storage: storage, initial: demo?.locale ?? const Locale('en'));
+  if (demo == null) {
+    await localeCubit.load();
+    await authCubit.restore();
+  } else {
+    // Demo build: skip the login screen and open the requested surface.
+    await authCubit.signIn(email: demo.email, password: demo.password);
+  }
 
   runApp(
     MultiBlocProvider(
@@ -34,6 +41,7 @@ Future<void> main() async {
         BlocProvider<LocaleCubit>.value(value: localeCubit),
       ],
       child: WeddingHallsApp(
+        demo: demo,
         catalogue: CatalogueRepository(client: client),
         bookings: BookingRepository(client: client),
         tenants: TenantRepository(client: client),

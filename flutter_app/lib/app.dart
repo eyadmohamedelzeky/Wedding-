@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/demo.dart';
 import 'data/models/session.dart';
 import 'data/repositories/admin_repository.dart';
 import 'data/repositories/booking_repository.dart';
@@ -18,12 +19,14 @@ import 'presentation/screens/login_screen.dart';
 class WeddingHallsApp extends StatelessWidget {
   const WeddingHallsApp({
     super.key,
+    this.demo,
     required this.catalogue,
     required this.bookings,
     required this.tenants,
     required this.admin,
   });
 
+  final DemoLaunch? demo;
   final CatalogueRepository catalogue;
   final BookingRepository bookings;
   final TenantRepository tenants;
@@ -41,6 +44,7 @@ class WeddingHallsApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildTheme(),
       home: _RootGate(
+        demo: demo,
         catalogue: catalogue,
         bookings: bookings,
         tenants: tenants,
@@ -81,12 +85,14 @@ ThemeData buildTheme() {
 
 class _RootGate extends StatelessWidget {
   const _RootGate({
+    this.demo,
     required this.catalogue,
     required this.bookings,
     required this.tenants,
     required this.admin,
   });
 
+  final DemoLaunch? demo;
   final CatalogueRepository catalogue;
   final BookingRepository bookings;
   final TenantRepository tenants;
@@ -109,6 +115,9 @@ class _RootGate extends StatelessWidget {
               ],
               child: HomeShell(
                 session: session,
+                initialTab: demo?.tab ?? 0,
+                demoScreen: demo?.screen,
+                demoHallId: demo?.hallId,
                 catalogue: catalogue,
                 bookings: bookings,
                 tenants: tenants,

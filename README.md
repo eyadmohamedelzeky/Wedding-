@@ -446,6 +446,8 @@ Being explicit so nothing here is mistaken for finished work:
 * **Auth is single-token.** No refresh tokens, no token revocation list, no password reset, no
   email verification, no 2FA. Logout clears the cookie; an issued token stays valid until it
   expires (12 h).
+* **CORS is open by default** (`CORS_ORIGIN=*`) so the Flutter web build can call
+  the API from another port. Set `CORS_ORIGIN` to your one origin in production.
 * **No rate limiting, no helmet/CSP, no CSRF tokens** on the form posts (they are same-site
   cookie + POST, which is the minimum, not the whole answer).
 * **Migrations:** the project uses `prisma db push`. For production, generate real migrations.

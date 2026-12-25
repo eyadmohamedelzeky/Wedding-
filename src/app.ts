@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import './http/types';
+import { config } from './config';
 import { authenticate } from './middleware/auth';
 import { localeMiddleware } from './middleware/locale';
 import { errorHandler, notFoundHandler } from './middleware/error';
@@ -14,12 +15,32 @@ import { publicRouter } from './routes/public';
 import { tenantRouter } from './routes/tenant';
 import { webRouter } from './web/routes';
 
+/**
+ * A browser client (the Flutter web build) runs on another origin, so the API
+ * has to say who may call it. CORS_ORIGIN defaults to * for local development;
+ * set it to a single origin in production.
+ */
+function cors(origin: string) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  };
+}
+
 export function createApp(): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('view engine', 'ejs');
   app.set('views', path.resolve(process.cwd(), 'views'));
 
+  app.use(cors(config.corsOrigin));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());

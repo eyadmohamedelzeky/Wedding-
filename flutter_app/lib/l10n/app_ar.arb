@@ -193,5 +193,6 @@
   "errorPlanLimit": "هذه الميزة غير متاحة في باقتك.",
   "errorGeneric": "حدث خطأ ما.",
   "errorRetry": "حاول مرة أخرى",
-  "currencyLabel": "ج.م"
+  "currencyLabel": "ج.م",
+  "navBrowse": "تصفح القاعات"
 }
