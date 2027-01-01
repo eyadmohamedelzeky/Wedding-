@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/formatting.dart';
 import '../../l10n/app_localizations.dart';
 import '../blocs/tenant_cubit.dart';
+import '../widgets/progress_meter.dart';
 import '../widgets/async_view.dart';
 import '../widgets/hall_visual.dart';
 import '../widgets/stat_card.dart';
@@ -243,18 +244,13 @@ class TenantOverviewScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
-                          child: LinearProgressIndicator(
-                            minHeight: 8,
+                        ProgressMeter(
                             value: entitlements.maxHalls <= 0
                                 ? 0
                                 : ((state.overview.data?.halls ?? 0) / entitlements.maxHalls)
                                     .clamp(0.0, 1.0),
-                            backgroundColor: HallPalette.page,
                             color: HallPalette.violet,
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -393,14 +389,9 @@ class _StatusBreakdown extends StatelessWidget {
                       child: Text(labelOf(status), style: theme.textTheme.bodySmall),
                     ),
                     Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          minHeight: 8,
-                          value: (rows[status] ?? 0) / total,
-                          backgroundColor: HallPalette.page,
-                          color: colors[status] ?? HallPalette.violet,
-                        ),
+                      child: ProgressMeter(
+                        value: (rows[status] ?? 0) / total,
+                        color: colors[status] ?? HallPalette.violet,
                       ),
                     ),
                     const SizedBox(width: 10),

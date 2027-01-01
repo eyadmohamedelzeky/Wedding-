@@ -6,6 +6,7 @@ import '../../core/api_exception.dart';
 import '../../core/brand.dart';
 import '../blocs/auth_cubit.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/language_switch.dart';
 
 /// One login for all three surfaces: the API decides what the person can see
 /// from their memberships and the platform-admin flag.
@@ -43,7 +44,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        child: Stack(
+          children: [
+            const Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: LanguageSwitch(),
+              ),
+            ),
+            Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
@@ -141,7 +151,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 },
               ),
             ),
-          ),
+            ),
+            ),
+          ],
         ),
       ),
     );

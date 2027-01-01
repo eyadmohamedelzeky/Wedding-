@@ -5,7 +5,7 @@ import '../../core/token_storage.dart';
 
 /// The app language, remembered between launches.
 class LocaleCubit extends Cubit<Locale> {
-  LocaleCubit({required this.storage, Locale initial = const Locale('en')}) : super(initial);
+  LocaleCubit({required this.storage, Locale initial = const Locale('ar')}) : super(initial);
 
   final TokenStorage storage;
 

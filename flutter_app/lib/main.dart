@@ -25,7 +25,7 @@ Future<void> main() async {
   client.onUnauthenticated = authCubit.onUnauthenticated;
 
   final demo = DemoLaunch.fromUrl();
-  final localeCubit = LocaleCubit(storage: storage, initial: demo?.locale ?? const Locale('en'));
+  final localeCubit = LocaleCubit(storage: storage, initial: demo?.locale ?? const Locale('ar'));
   if (demo == null) {
     await localeCubit.load();
     await authCubit.restore();

@@ -81,6 +81,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInFailed => 'That email and password do not match.';
 
   @override
+  String get cityCairo => 'Cairo';
+
+  @override
+  String get cityGiza => 'Giza';
+
+  @override
+  String get cityAlexandria => 'Alexandria';
+
+  @override
+  String get cityMansurah => 'El Mansurah';
+
+  @override
   String get authServerUnreachable =>
       'Cannot reach the server. Check your connection and try again.';
 

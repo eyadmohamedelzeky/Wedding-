@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'core/brand.dart';
+import 'core/design.dart';
 import 'core/demo.dart';
 import 'data/models/session.dart';
 import 'data/repositories/admin_repository.dart';
@@ -87,32 +87,115 @@ class _IntroGateState extends State<_IntroGate> {
   }
 }
 
-/// Material 3, one seed colour, Arabic and Latin both comfortable.
+/// Material 3 with the product's own tokens: ink text, white surfaces on a
+/// neutral page, hairline borders instead of shadows, violet only where it
+/// carries meaning. Arabic and Latin both sit on the same scale.
 ThemeData buildTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF6D28D9));
+  final scheme = ColorScheme.fromSeed(
+    seedColor: Tone.accent,
+    primary: Tone.ink,
+    secondary: Tone.accent,
+    surface: Tone.surface,
+    error: Tone.danger,
+  );
+  OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Tone.radiusControl),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: Brand.page,
+    textTheme: TypeScale.text,
+    scaffoldBackgroundColor: Tone.page,
+    dividerTheme: const DividerThemeData(color: Tone.line, thickness: 1, space: 1),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Tone.page,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+        color: Tone.ink,
+      ),
+      iconTheme: IconThemeData(color: Tone.ink),
+    ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: Colors.white,
+      color: Tone.surface,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(Tone.radiusCard),
+        side: const BorderSide(color: Tone.line),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      fillColor: Tone.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      labelStyle: const TextStyle(color: Tone.muted, fontSize: 14),
+      hintStyle: const TextStyle(color: Tone.faint, fontSize: 14),
+      border: border(Tone.line),
+      enabledBorder: border(Tone.line),
+      focusedBorder: border(Tone.ink, 1.6),
+      errorBorder: border(Tone.danger),
+      focusedErrorBorder: border(Tone.danger, 1.6),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: Tone.ink,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: Tone.line,
+        disabledForegroundColor: Tone.faint,
+        minimumSize: const Size(0, 52),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tone.radiusControl)),
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Tone.ink,
+        side: const BorderSide(color: Tone.line),
+        minimumSize: const Size(0, 48),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tone.radiusControl)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: Tone.ink,
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: Tone.surface,
+      side: const BorderSide(color: Tone.line),
+      labelStyle: const TextStyle(fontSize: 12.5, color: Tone.inkSoft, fontWeight: FontWeight.w500),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tone.radiusPill)),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Tone.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 66,
+      indicatorColor: Tone.tint(Tone.accent, 0.10),
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            fontSize: 11.5,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            color: states.contains(WidgetState.selected) ? Tone.accent : Tone.muted,
+          )),
+      iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+            size: 22,
+            color: states.contains(WidgetState.selected) ? Tone.accent : Tone.muted,
+          )),
+    ),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: Tone.ink),
   );
 }
 

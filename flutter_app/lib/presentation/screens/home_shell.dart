@@ -8,9 +8,9 @@ import '../../data/repositories/catalogue_repository.dart';
 import '../../data/repositories/tenant_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../blocs/auth_cubit.dart';
-import '../blocs/locale_cubit.dart';
 import '../blocs/booking_cubit.dart';
 import '../blocs/tenant_cubit.dart';
+import '../widgets/language_switch.dart';
 import '../widgets/hall_visual.dart';
 import 'admin_screen.dart';
 import 'booking_screen.dart';
@@ -169,14 +169,9 @@ class _HomeShellState extends State<HomeShell> {
     );
 
     final actions = <Widget>[
-      PopupMenuButton<Locale>(
-        icon: const Icon(Icons.translate),
-        tooltip: l10n.language,
-        onSelected: (locale) => context.read<LocaleCubit>().setLocale(locale),
-        itemBuilder: (context) => [
-          PopupMenuItem<Locale>(value: const Locale('en'), child: Text(l10n.english)),
-          PopupMenuItem<Locale>(value: const Locale('ar'), child: Text(l10n.arabic)),
-        ],
+      const Padding(
+        padding: EdgeInsetsDirectional.only(end: 4),
+        child: LanguageSwitch(compact: true),
       ),
       IconButton(
         icon: const Icon(Icons.logout),

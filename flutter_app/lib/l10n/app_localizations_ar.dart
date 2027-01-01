@@ -81,6 +81,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authSignInFailed => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
 
   @override
+  String get cityCairo => 'القاهرة';
+
+  @override
+  String get cityGiza => 'الجيزة';
+
+  @override
+  String get cityAlexandria => 'الإسكندرية';
+
+  @override
+  String get cityMansurah => 'المنصورة';
+
+  @override
   String get authServerUnreachable =>
       'تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.';
 

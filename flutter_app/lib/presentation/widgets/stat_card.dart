@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'hall_visual.dart';
+import '../../core/design.dart';
 
-/// A tinted stat tile: icon, label, then the number. The web dashboard uses the
-/// same shape, so the two products read as one.
+/// A metric tile: a tinted icon, the label, then the number in ink.
+///
+/// White surface, hairline border, no shadow: the number is the only thing
+/// asking for attention. The colour lives in the icon tile, not the whole card.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
@@ -11,6 +13,7 @@ class StatCard extends StatelessWidget {
     required this.value,
     required this.icon,
     this.tint,
+    this.footnote,
   });
 
   final String label;
@@ -18,17 +21,19 @@ class StatCard extends StatelessWidget {
   final IconData icon;
   final Color? tint;
 
+  /// Optional small line under the number, e.g. a period or a comparison.
+  final String? footnote;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = tint ?? HallPalette.violet;
+    final color = tint ?? Tone.accent;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: 0.06), Colors.white),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.16)),
+        color: Tone.surface,
+        borderRadius: BorderRadius.circular(Tone.radiusCard),
+        border: Border.all(color: Tone.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,33 +41,56 @@ class StatCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 30,
+                height: 30,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
+                  color: Tone.tint(color, 0.10),
+                  borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, size: 18, color: color),
+                child: Icon(icon, size: 16, color: color),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.25,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.2,
+                    color: Tone.muted,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+          const SizedBox(height: 14),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 24,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
+                color: Tone.ink,
+              ),
+            ),
           ),
+          if (footnote != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              footnote!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5, color: Tone.faint),
+            ),
+          ],
         ],
       ),
     );

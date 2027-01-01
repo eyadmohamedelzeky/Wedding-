@@ -24,10 +24,10 @@ class Brand {
   /// The app background: a warm ivory rather than the old grey-lavender.
   /// Light enough that white cards separate from it on elevation alone, and
   /// warm enough to read as premium next to the violet rather than clinical.
-  static const Color page = Color(0xFFF9F4EC);
+  static const Color page = Color(0xFFF4F5F7);
 
   /// Slightly deeper ivory for surfaces that sit *on* the page (filter bars).
-  static const Color pageSunken = Color(0xFFF3EBDD);
+  static const Color pageSunken = Color(0xFFEEF0F3);
 
   static const LinearGradient gradient = LinearGradient(
     begin: Alignment.topLeft,

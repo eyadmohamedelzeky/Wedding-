@@ -123,30 +123,52 @@ lib/
 
 ## Design system
 
-The client reuses the web app's visual language rather than inventing a second
-one, so the two products read as one product:
+One direction, held across every screen: a light neutral surface, a single
+violet accent, and type doing the hierarchy work. No template cream, no second
+palette.
 
-* **Colour** - the same violet (`#6D28D9`) for primary actions and the active
-  destination, the same light page background, and the same tinted surfaces for
-  cards. Status colours (amber pending, teal confirmed, rose cancelled) match
-  the web dashboard.
-* **Shape** - 16px card radius, soft elevation, 12-14px inner radius for
-  sub-cards (packages, chips).
+* **Type scale** - `lib/core/design.dart` defines `TypeScale` (display 30 down to
+  label 11, fixed weights and letter spacing) and the theme is built from it, so
+  screens never pick their own font sizes.
+* **Colour** - `Tone` tokens: ink `#0B1220` for text and primary actions,
+  `inkSoft` / `muted` / `faint` for secondary text, `page #F4F5F7` behind white
+  surfaces, `line #E2E5EA` hairlines, one accent violet `#6D28D9`. Status colours
+  are semantic only (teal success, amber warning, red danger), never decorative.
+* **Surfaces** - cards are white, flat, hairline-bordered, 14px radius, no drop
+  shadows; lists and tables sit on the page instead of stacking boxes.
+* **Controls** - 52px filled ink buttons, inputs with a 1px line that turns ink
+  on focus, a 66px navigation bar with a violet tint behind the active icon, and
+  a segmented AR/EN switch in the app bar and on the login screen.
+* **Real data, real states** - `AsyncView` owns loading, empty and error for
+  every list; the dashboard shows live numbers, plan meters and status pills;
+  booking rows carry their own actions rather than a bare text list.
 * **Hall art** - a deterministic gradient banner derived from the hall name with
   a ring pattern and an initial medallion, exactly like the web catalogue, plus
   an optional discount badge. No stock photos.
-* **Cards carry content** - a catalogue card shows the banner, name, business,
-  city and capacity, up to three amenity chips, the starting price and a
-  "View hall" action. A wide screen gets three columns, a tablet two, a phone
-  one.
-* **Dashboards use stat cards** - icon tile, label, then the number, tinted per
-  metric, with the plan shown as a card with its status and a hall meter.
 * **Width** - content is capped at 1120px and centred (`ContentFrame`) so lists
   do not stretch into unreadable lines on a large screen, while the lists
   themselves still fill the frame.
-* `lib/presentation/widgets/hall_visual.dart` (palette, banner, frame) and
-  `lib/presentation/widgets/stat_card.dart` hold these pieces; screens compose
-  them instead of hand-rolling their own card styles.
+* **Pieces** - `core/design.dart` (tokens + type), `widgets/stat_card.dart`,
+  `widgets/progress_meter.dart`, `widgets/language_switch.dart`,
+  `widgets/hall_visual.dart`. Screens compose these instead of hand-rolling
+  their own card styles.
+
+## Localisation
+
+* **Arabic is the default** - the app opens in Arabic with RTL layout; English is
+  one tap away on the login screen and in the app bar.
+* **The choice is remembered** - it is written to `shared_preferences`
+  (`TokenStorage.writeLocale`) and restored before the first frame
+  (`LocaleCubit`), so a reload or a relaunch keeps the language.
+* **Nothing half-translated** - all copy lives in `lib/l10n/app_en.arb` and
+  `app_ar.arb`: login and its error messages, dashboard labels and plan copy,
+  hall and booking screens, city names, status labels, buttons. Dates go through
+  `DateFormat` and money through `NumberFormat.currency` with the active locale,
+  so Arabic reads "24 أبريل 2027" and "70,000 ج.م" and English reads
+  "Apr 24, 2027" and "70,000 EGP".
+* **Mirroring is automatic** - the layout uses `Directionality` and directional
+  padding/alignment throughout, so RTL is not a separate build; progress meters
+  and the navigation bar flip with it.
 
 ## Brand: icon, splash, intro, background
 

@@ -229,12 +229,12 @@ class _FilterCard extends StatelessWidget {
                   decoration: InputDecoration(labelText: l10n.filterCity),
                   items: [
                     DropdownMenuItem<String?>(value: null, child: Text(l10n.all)),
-                    const DropdownMenuItem<String?>(value: 'Cairo', child: Text('Cairo')),
-                    const DropdownMenuItem<String?>(value: 'Giza', child: Text('Giza')),
-                    const DropdownMenuItem<String?>(
-                        value: 'Alexandria', child: Text('Alexandria')),
-                    const DropdownMenuItem<String?>(
-                        value: 'El Mansurah', child: Text('El Mansurah')),
+                    DropdownMenuItem<String?>(value: 'Cairo', child: Text(l10n.cityCairo)),
+                    DropdownMenuItem<String?>(value: 'Giza', child: Text(l10n.cityGiza)),
+                    DropdownMenuItem<String?>(
+                        value: 'Alexandria', child: Text(l10n.cityAlexandria)),
+                    DropdownMenuItem<String?>(
+                        value: 'El Mansurah', child: Text(l10n.cityMansurah)),
                   ],
                   onChanged: onCityChanged,
                 ),

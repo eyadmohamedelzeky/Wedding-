@@ -239,6 +239,30 @@ abstract class AppLocalizations {
   /// **'That email and password do not match.'**
   String get authSignInFailed;
 
+  /// No description provided for @cityCairo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cairo'**
+  String get cityCairo;
+
+  /// No description provided for @cityGiza.
+  ///
+  /// In en, this message translates to:
+  /// **'Giza'**
+  String get cityGiza;
+
+  /// No description provided for @cityAlexandria.
+  ///
+  /// In en, this message translates to:
+  /// **'Alexandria'**
+  String get cityAlexandria;
+
+  /// No description provided for @cityMansurah.
+  ///
+  /// In en, this message translates to:
+  /// **'El Mansurah'**
+  String get cityMansurah;
+
   /// No description provided for @authServerUnreachable.
   ///
   /// In en, this message translates to:
