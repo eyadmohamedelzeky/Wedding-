@@ -187,10 +187,28 @@ class _HomeShellState extends State<HomeShell> {
         final wide = constraints.maxWidth >= 1000;
         // A bottom bar holds five destinations comfortably; the rail shows all
         // of them, so a business on a phone gets its own five screens instead
-        // of seven squeezed labels.
-        final visible =
-            wide || destinations.length <= 5 ? destinations : destinations.take(5).toList();
-        final current = visible[_index.clamp(0, visible.length - 1)];
+        // of seven squeezed labels. When the current screen is one of the
+        // extra ones, it takes the last slot so the bar never highlights the
+        // wrong tab after a window is narrowed.
+        final sel = _index.clamp(0, destinations.length - 1);
+        final List<({_Destination destination, int index})> visible;
+        if (wide || destinations.length <= 5) {
+          visible = [
+            for (var i = 0; i < destinations.length; i++)
+              (destination: destinations[i], index: i),
+          ];
+        } else if (sel < 5) {
+          visible = [
+            for (var i = 0; i < 5; i++) (destination: destinations[i], index: i),
+          ];
+        } else {
+          visible = [
+            for (var i = 0; i < 4; i++) (destination: destinations[i], index: i),
+            (destination: destinations[sel], index: sel),
+          ];
+        }
+        final selected = visible.indexWhere((entry) => entry.index == sel);
+        final current = destinations[sel];
 
         if (wide) {
           return Scaffold(
@@ -199,13 +217,14 @@ class _HomeShellState extends State<HomeShell> {
               children: [
                 NavigationRail(
                   minWidth: 72,
-                  selectedIndex: _index.clamp(0, visible.length - 1),
-                  onDestinationSelected: (value) => setState(() => _index = value),
+                  selectedIndex: selected < 0 ? 0 : selected,
+                  onDestinationSelected: (value) =>
+                      setState(() => _index = visible[value].index),
                   labelType: NavigationRailLabelType.all,
                   destinations: visible
-                      .map((destination) => NavigationRailDestination(
-                            icon: Icon(destination.icon),
-                            label: Text(destination.label(l10n)),
+                      .map((entry) => NavigationRailDestination(
+                            icon: Icon(entry.destination.icon),
+                            label: Text(entry.destination.label(l10n)),
                           ))
                       .toList(),
                 ),
@@ -220,12 +239,13 @@ class _HomeShellState extends State<HomeShell> {
           appBar: AppBar(title: Text(current.label(l10n)), actions: actions),
           body: body,
           bottomNavigationBar: NavigationBar(
-            selectedIndex: _index.clamp(0, visible.length - 1),
-            onDestinationSelected: (value) => setState(() => _index = value),
+            selectedIndex: selected < 0 ? 0 : selected,
+            onDestinationSelected: (value) =>
+                setState(() => _index = visible[value].index),
             destinations: visible
-                .map((destination) => NavigationDestination(
-                      icon: Icon(destination.icon),
-                      label: destination.label(l10n),
+                .map((entry) => NavigationDestination(
+                      icon: Icon(entry.destination.icon),
+                      label: entry.destination.label(l10n),
                     ))
                 .toList(),
           ),

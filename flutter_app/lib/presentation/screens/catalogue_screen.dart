@@ -153,7 +153,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                             crossAxisCount: columns,
                             mainAxisSpacing: 16,
                             crossAxisSpacing: 16,
-                            mainAxisExtent: 356,
+                            mainAxisExtent: 392,
                           ),
                           itemCount: data.items.length,
                           itemBuilder: (context, index) {
@@ -320,6 +320,7 @@ class _HallCard extends StatelessWidget {
             children: [
               HallBanner(
                 name: hall.displayName(arabic),
+                height: 168,
                 badge: offer == null
                     ? null
                     : Container(
@@ -370,43 +371,44 @@ class _HallCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: hall
-                              .displayAmenities(arabic)
-                              .take(2)
-                              .map((amenity) => Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: Tone.surfaceSunken,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(amenity, style: theme.textTheme.labelSmall),
-                                  ))
-                              .toList(),
-                        ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: hall
+                            .displayAmenities(arabic)
+                            .take(2)
+                            .map((amenity) => Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: Tone.surfaceSunken,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(amenity, style: theme.textTheme.labelSmall),
+                                ))
+                            .toList(),
                       ),
+                      const Spacer(),
                       const SizedBox(height: 8),
                       Row(
                         children: [
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Text(
                                   l10n.priceFrom,
                                   style: theme.textTheme.labelSmall
                                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                 ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerStart,
+                                const SizedBox(width: 6),
+                                Flexible(
                                   child: Text(
                                     format.money(hall.basePriceCents),
                                     maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.titleMedium
                                         ?.copyWith(fontWeight: FontWeight.w700),
                                   ),

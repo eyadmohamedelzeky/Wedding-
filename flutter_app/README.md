@@ -81,6 +81,27 @@ Build without the define for anything real.
 The API sets permissive CORS (`CORS_ORIGIN`, default `*`) so a browser build on
 another port can call it; set `CORS_ORIGIN` to one origin in production.
 
+## Standalone demo build (GitHub Pages)
+
+The published demo needs no backend at all: the seed data is compiled into the
+build and the demo accounts are checked in memory.
+
+```bash
+flutter build web --release --dart-define=DEMO_STANDALONE=true --base-href /Wedding-/
+```
+
+`lib/core/demo_client.dart` implements the surface the app expects from the API -
+sign-in, catalogue with filters, hall detail, bookings, tenant overview, halls,
+bookings, customers, team, my bookings, admin - over fixtures in
+`lib/core/demo_data.dart` generated from real API responses, so the screens
+render exactly what they render against the server. Any demo account above
+signs in with `Password123!`.
+
+The published copy is <https://eyadmohamedelzeky.github.io/Wedding-/>. It is
+built from the `gh-pages` branch: rebuild with the flags above and force-push
+`build/web` there to update it. It is a review build - the accounts are demo
+accounts and the data is seeded.
+
 ## Versions
 
 Verified against **Flutter 3.50.4 / Dart 3.14.4** (stable, December 2026), with
@@ -123,31 +144,44 @@ lib/
 
 ## Design system
 
-One direction, held across every screen: a light neutral surface, a single
-violet accent, and type doing the hierarchy work. No template cream, no second
-palette.
+A dark, hospitality-first direction: near-black surfaces, one warm gold accent,
+big editorial type, and real photography. It is the direction the client picked
+after two lighter passes, and the tokens live in one file so it can be changed
+without touching a screen.
 
-* **Type scale** - `lib/core/design.dart` defines `TypeScale` (display 30 down to
-  label 11, fixed weights and letter spacing) and the theme is built from it, so
-  screens never pick their own font sizes.
-* **Colour** - `Tone` tokens: ink `#0B1220` for text and primary actions,
-  `inkSoft` / `muted` / `faint` for secondary text, `page #F4F5F7` behind white
-  surfaces, `line #E2E5EA` hairlines, one accent violet `#6D28D9`. Status colours
-  are semantic only (teal success, amber warning, red danger), never decorative.
-* **Surfaces** - cards are white, flat, hairline-bordered, 14px radius, no drop
-  shadows; lists and tables sit on the page instead of stacking boxes.
-* **Controls** - 52px filled ink buttons, inputs with a 1px line that turns ink
-  on focus, a 66px navigation bar with a violet tint behind the active icon, and
-  a segmented AR/EN switch in the app bar and on the login screen.
+* **Type scale** - `lib/core/design.dart` defines `TypeScale`: Playfair Display
+  for display sizes (40/34/28/24/21) and Cairo for body and labels, so headings
+  read like a hotel brand while Arabic body text keeps its own letterforms. Both
+  fonts are bundled under `assets/fonts/`; nothing is fetched at runtime.
+* **Colour** - `Tone` tokens: page `#0A0C10`, surface `#12151B`, sunken
+  `#181C24`, hairline `#262C36`, ink `#F6F1E7`, inkSoft `#D6CFC0`, muted
+  `#A39B8A`, and one accent gold `#D8A657` with `#14100A` on top of it. Success
+  `#4CAF8E`, warning `#D89A45` and danger `#E0705F` are semantic only.
+* **Surfaces** - cards are `#12151B` with a hairline border and a 16px radius,
+  no drop shadows; the photograph is the only ornament.
+* **Photography** - `lib/presentation/widgets/hall_visual.dart` (`HallPhotos`)
+  maps each hall name deterministically onto one of six bundled photographs in
+  `assets/photos/`, so a hall keeps the same picture between screens and
+  sessions. `HallBanner` lays that photo under a dark scrim with the hall name
+  in Playfair; the catalogue, the hall page and the dashboard all use it.
+  **The photographs are placeholder venue photography from Pexels (free
+  licence), not the real halls** - swap them for the venues' own shoots before
+  a client demo.
+* **Controls** - gold filled buttons with near-black labels, inputs on the
+  sunken surface with a gold focus ring, and a segmented AR/EN switch whose
+  selected side is filled in gold.
 * **Real data, real states** - `AsyncView` owns loading, empty and error for
   every list; the dashboard shows live numbers, plan meters and status pills;
-  booking rows carry their own actions rather than a bare text list.
-* **Hall art** - a deterministic gradient banner derived from the hall name with
-  a ring pattern and an initial medallion, exactly like the web catalogue, plus
-  an optional discount badge. No stock photos.
-* **Width** - content is capped at 1120px and centred (`ContentFrame`) so lists
-  do not stretch into unreadable lines on a large screen, while the lists
-  themselves still fill the frame.
+  hall cards carry their publish state and a working publish/unpublish action.
+* **Width** - content is capped at 1120px and centred (`ContentFrame`). The
+  navigation rail appears at 1000px and above, a bottom bar below it, and when
+  the current screen is one the bar has no slot for it takes the last slot so
+  the bar never highlights the wrong tab. The catalogue is one column under
+  760px, two under 1180, three above.
+* **Money and dates** - `NumberFormat.currency` and `DateFormat` run on the
+  active locale, and the card gives the price its own single line, because an
+  Arabic price string ("تبدأ من ٤٥٬٠٠٠ ج.م") is wider than the Latin one and a
+  fixed slot cut the currency off.
 * **Pieces** - `core/design.dart` (tokens + type), `widgets/stat_card.dart`,
   `widgets/progress_meter.dart`, `widgets/language_switch.dart`,
   `widgets/hall_visual.dart`. Screens compose these instead of hand-rolling
@@ -241,6 +275,6 @@ flutter test        # 32 tests
 * Screenshots of the inner screens come from a demo build
   (`--dart-define=DEMO_MODE=true` plus `?demo=<email>&screen=...`); that flag is
   a review aid, not a feature to ship. A normal build never reads it.
-* Hall images are the app's gradient placeholders, same as the web app: there is
-  no photo pipeline.
+* The hall photographs are licensed placeholders from Pexels, not the venues.
+  They are bundled assets, so replacing them is a file swap in `assets/photos/`.
 * Analytics in the app is the same numbers as the API returns, without charts.

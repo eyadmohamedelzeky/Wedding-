@@ -496,4 +496,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashUnpublished => 'Not published';
+
+  @override
+  String get planStarter => 'Starter';
+
+  @override
+  String get planProfessional => 'Professional';
+
+  @override
+  String get planEnterprise => 'Enterprise';
 }

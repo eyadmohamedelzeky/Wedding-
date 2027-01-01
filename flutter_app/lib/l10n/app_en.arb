@@ -203,5 +203,17 @@
   "dashUnpublished": "Not published",
   "@dashUnpublished": {
     "description": "Hall status: not published"
+  },
+  "planStarter": "Starter",
+  "@planStarter": {
+    "description": "Subscription plan name"
+  },
+  "planProfessional": "Professional",
+  "@planProfessional": {
+    "description": "Subscription plan name"
+  },
+  "planEnterprise": "Enterprise",
+  "@planEnterprise": {
+    "description": "Subscription plan name"
   }
 }

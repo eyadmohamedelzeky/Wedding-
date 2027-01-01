@@ -39,7 +39,7 @@ class TenantOverviewScreen extends StatelessWidget {
                     style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
-                  '${_roleLabel(l10n, membership.role)} · ${entitlements?.planName ?? membership.plan ?? ''}',
+                  '${_roleLabel(l10n, membership.role)} · ${_planLabel(l10n, entitlements?.planCode ?? membership.plan, entitlements?.planName)}',
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -205,7 +205,7 @@ class TenantOverviewScreen extends StatelessWidget {
                                   Text(l10n.dashPlan,
                                       style: theme.textTheme.labelMedium?.copyWith(
                                           color: theme.colorScheme.onSurfaceVariant)),
-                                  Text(entitlements.planName,
+                                  Text(_planLabel(l10n, entitlements.planCode, entitlements.planName),
                                       style: theme.textTheme.titleMedium
                                           ?.copyWith(fontWeight: FontWeight.w700)),
                                 ],
@@ -403,5 +403,23 @@ class _StatusBreakdown extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The plan's display name in the current language. The plan code comes from the
+/// API; the name is a UI string, so it is localised like any other label.
+String _planLabel(AppLocalizations l10n, String? code, String? fallback) {
+  switch ((code ?? '').toLowerCase()) {
+    case 'starter':
+    case 'basic':
+      return l10n.planStarter;
+    case 'professional':
+    case 'pro':
+      return l10n.planProfessional;
+    case 'enterprise':
+    case 'business':
+      return l10n.planEnterprise;
+    default:
+      return fallback ?? '';
   }
 }

@@ -1030,6 +1030,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not published'**
   String get dashUnpublished;
+
+  /// Subscription plan name
+  ///
+  /// In en, this message translates to:
+  /// **'Starter'**
+  String get planStarter;
+
+  /// Subscription plan name
+  ///
+  /// In en, this message translates to:
+  /// **'Professional'**
+  String get planProfessional;
+
+  /// Subscription plan name
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise'**
+  String get planEnterprise;
 }
 
 class _AppLocalizationsDelegate

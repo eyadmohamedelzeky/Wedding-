@@ -200,5 +200,8 @@
   "errorRetry": "حاول مرة أخرى",
   "currencyLabel": "ج.م",
   "navBrowse": "تصفح القاعات",
-  "dashUnpublished": "غير منشورة"
+  "dashUnpublished": "غير منشورة",
+  "planStarter": "أساسي",
+  "planProfessional": "احترافي",
+  "planEnterprise": "متقدم"
 }

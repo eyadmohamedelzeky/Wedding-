@@ -491,4 +491,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashUnpublished => 'غير منشورة';
+
+  @override
+  String get planStarter => 'أساسي';
+
+  @override
+  String get planProfessional => 'احترافي';
+
+  @override
+  String get planEnterprise => 'متقدم';
 }
