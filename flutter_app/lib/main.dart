@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app.dart';
 import 'core/api_client.dart';
 import 'core/demo.dart';
+import 'core/demo_client.dart';
 import 'core/token_storage.dart';
 import 'data/repositories/admin_repository.dart';
 import 'data/repositories/auth_repository.dart';
@@ -19,7 +20,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final storage = TokenStorage();
-  final client = ApiClient();
+  // DEMO_STANDALONE builds ship the seeded data inside the app and answer every
+  // request locally, which is what the GitHub Pages demo runs.
+  final client = const bool.fromEnvironment('DEMO_STANDALONE')
+      ? ApiClient(httpClient: DemoClient())
+      : ApiClient();
   final authRepository = AuthRepository(client: client, storage: storage);
   final authCubit = AuthCubit(repository: authRepository);
   client.onUnauthenticated = authCubit.onUnauthenticated;
