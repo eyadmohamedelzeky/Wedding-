@@ -23,6 +23,7 @@
   "authSubtitle": "حساب واحد لكل قاعة تحجزها أو تديرها.",
   "authDemoHint": "تجريبي: owner@nilegrand.test / Password123!",
   "authSignInFailed": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "authServerUnreachable": "تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
   "navCatalogue": "القاعات",
   "navMyBookings": "حجوزاتي",
   "navDashboard": "لوحة التحكم",

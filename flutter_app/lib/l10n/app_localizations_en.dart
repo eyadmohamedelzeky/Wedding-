@@ -81,6 +81,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInFailed => 'That email and password do not match.';
 
   @override
+  String get authServerUnreachable =>
+      'Cannot reach the server. Check your connection and try again.';
+
+  @override
   String get navCatalogue => 'Catalogue';
 
   @override

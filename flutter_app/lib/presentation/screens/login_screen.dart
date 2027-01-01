@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../core/api_exception.dart';
 import '../../core/brand.dart';
 import '../blocs/auth_cubit.dart';
 import '../widgets/brand_mark.dart';
@@ -107,7 +108,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (state.error != null) ...[
                           const SizedBox(height: 12),
                           Text(
-                            l10n.authSignInFailed,
+                            // Only a real credential rejection says so. A dead
+                            // server or a dropped connection must not read as a
+                            // wrong password.
+                            _isCredentialError(state.error!)
+                                ? l10n.authSignInFailed
+                                : l10n.authServerUnreachable,
                             style: TextStyle(color: theme.colorScheme.error),
                           ),
                         ],
@@ -140,4 +146,9 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
+  /// A rejected sign-in is a 401 (or the API's credential code); anything else
+  /// is the server being unreachable or unhappy, which is a different message.
+  bool _isCredentialError(ApiException error) =>
+      error.statusCode == 401 || error.code == 'INVALID_CREDENTIALS';
 }

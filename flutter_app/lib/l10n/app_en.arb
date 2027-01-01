@@ -23,6 +23,7 @@
   "authSubtitle": "One account for every hall you book or manage.",
   "authDemoHint": "Demo: owner@nilegrand.test / Password123!",
   "authSignInFailed": "That email and password do not match.",
+  "authServerUnreachable": "Cannot reach the server. Check your connection and try again.",
   "navCatalogue": "Catalogue",
   "navMyBookings": "My bookings",
   "navDashboard": "Dashboard",

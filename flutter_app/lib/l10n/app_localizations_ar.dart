@@ -81,6 +81,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authSignInFailed => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
 
   @override
+  String get authServerUnreachable =>
+      'تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
   String get navCatalogue => 'القاعات';
 
   @override

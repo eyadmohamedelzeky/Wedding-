@@ -239,6 +239,12 @@ abstract class AppLocalizations {
   /// **'That email and password do not match.'**
   String get authSignInFailed;
 
+  /// No description provided for @authServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check your connection and try again.'**
+  String get authServerUnreachable;
+
   /// No description provided for @navCatalogue.
   ///
   /// In en, this message translates to:
