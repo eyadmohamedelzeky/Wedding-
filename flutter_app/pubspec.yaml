@@ -31,6 +31,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/photos/
+  fonts:
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay.ttf
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
 
 # --- Brand assets -----------------------------------------------------------
 # `dart run flutter_launcher_icons` regenerates every launcher icon.

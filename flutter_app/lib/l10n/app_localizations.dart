@@ -1024,6 +1024,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse halls'**
   String get navBrowse;
+
+  /// Hall status: not published
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get dashUnpublished;
 }
 
 class _AppLocalizationsDelegate

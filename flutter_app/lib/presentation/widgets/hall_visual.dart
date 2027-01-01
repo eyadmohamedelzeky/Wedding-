@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/brand.dart';
+import '../../core/design.dart';
 
 /// The visual language shared with the web app: the same violet, the same
 /// rounded cards, and the same gradient treatment for a hall's artwork.
@@ -14,7 +14,7 @@ class HallPalette {
   static const Color violet = Color(0xFF6D28D9);
   static const Color deep = Color(0xFF4C1D95);
   static const Color gold = Color(0xFFC9A227);
-  static const Color page = Brand.page;
+  static const Color page = Tone.page;
 
   static const List<List<Color>> gradients = [
     [Color(0xFF7C3AED), Color(0xFF4C1D95)],
@@ -52,85 +52,81 @@ class HallPalette {
   }
 }
 
-/// The gradient header used on catalogue cards and on the hall hero.
+/// Real venue photography for hall cards and hall heroes.
+///
+/// The backend has no image upload yet, so a hall picks a photo deterministically
+/// from a small bundled set: the same hall always shows the same room, and two
+/// halls side by side do not look identical. The photos are placeholder venue
+/// photography (Pexels, free licence) and are meant to be replaced by the
+/// business's own pictures once uploads exist.
+class HallPhotos {
+  const HallPhotos._();
+
+  static const List<String> assets = <String>[
+    'assets/photos/venue1.jpg',
+    'assets/photos/venue2.jpg',
+    'assets/photos/venue3.jpg',
+    'assets/photos/venue4.jpg',
+    'assets/photos/venue5.jpg',
+    'assets/photos/venue6.jpg',
+  ];
+
+  static String forName(String name) {
+    if (name.isEmpty) return assets.first;
+    var hash = 0;
+    for (final unit in name.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7fffffff;
+    }
+    return assets[hash % assets.length];
+  }
+}
+
+/// A hall's photo header: the room, a soft dark scrim so type stays readable,
+/// and room for a badge (price, discount, status).
 class HallBanner extends StatelessWidget {
   const HallBanner({
     super.key,
     required this.name,
-    this.height = 132,
+    this.height = 180,
     this.badge,
-    this.radius = const BorderRadius.vertical(top: Radius.circular(16)),
+    this.radius = const BorderRadius.vertical(top: Radius.circular(18)),
+    this.photo,
   });
 
   final String name;
   final double height;
   final Widget? badge;
   final BorderRadius radius;
+  final String? photo;
 
   @override
   Widget build(BuildContext context) {
-    final colors = HallPalette.forName(name);
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          colors: colors,
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CustomPaint(painter: _RingPainter(color: Colors.white.withValues(alpha: 0.10))),
-          ),
-          Center(
-            child: Container(
-              width: height * 0.42,
-              height: height * 0.42,
+    final asset = photo ?? HallPhotos.forName(name);
+    return ClipRRect(
+      borderRadius: radius,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(asset, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+            const DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                HallPalette.initials(name),
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: height * 0.17,
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topCenter,
+                  end: AlignmentDirectional.bottomCenter,
+                  colors: [Color(0x1A000000), Color(0xCC05070A)],
+                  stops: [0.25, 1.0],
                 ),
               ),
             ),
-          ),
-          if (badge != null) PositionedDirectional(top: 12, start: 12, child: badge!),
-        ],
+            if (badge != null) PositionedDirectional(top: 12, start: 12, child: badge!),
+          ],
+        ),
       ),
     );
   }
-}
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    final center = Offset(size.width * 0.82, size.height * 0.18);
-    for (var i = 1; i <= 4; i++) {
-      canvas.drawCircle(center, 26.0 * i, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) => oldDelegate.color != color;
 }
 
 /// Keeps content readable on a wide screen instead of stretching a single

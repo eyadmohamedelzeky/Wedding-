@@ -199,5 +199,9 @@
   "errorGeneric": "Something went wrong.",
   "errorRetry": "Try again",
   "currencyLabel": "EGP",
-  "navBrowse": "Browse halls"
+  "navBrowse": "Browse halls",
+  "dashUnpublished": "Not published",
+  "@dashUnpublished": {
+    "description": "Hall status: not published"
+  }
 }

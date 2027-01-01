@@ -182,7 +182,9 @@ class _HomeShellState extends State<HomeShell> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 840;
+        // A rail needs room; below this the bottom bar is used so a narrow or
+        // partially-scaled desktop window never clips the rail off the edge.
+        final wide = constraints.maxWidth >= 1000;
         // A bottom bar holds five destinations comfortably; the rail shows all
         // of them, so a business on a phone gets its own five screens instead
         // of seven squeezed labels.
@@ -196,6 +198,7 @@ class _HomeShellState extends State<HomeShell> {
             body: Row(
               children: [
                 NavigationRail(
+                  minWidth: 72,
                   selectedIndex: _index.clamp(0, visible.length - 1),
                   onDestinationSelected: (value) => setState(() => _index = value),
                   labelType: NavigationRailLabelType.all,

@@ -11,6 +11,7 @@ import '../blocs/hall_cubit.dart';
 import '../widgets/async_view.dart';
 import '../widgets/hall_visual.dart';
 import 'booking_screen.dart';
+import '../../core/design.dart';
 
 /// One hall: a gradient hero, the facts, then packages, services and offers as
 /// cards, and the way into booking.
@@ -82,7 +83,7 @@ class _HallBody extends StatelessWidget {
                     .map((item) => Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: HallPalette.page,
+                            color: Tone.page,
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
                                 color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
@@ -147,7 +148,7 @@ class _HallBody extends StatelessWidget {
                               margin: const EdgeInsets.only(bottom: 10),
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: HallPalette.page,
+                                color: Tone.page,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                     color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),

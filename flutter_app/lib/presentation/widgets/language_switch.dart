@@ -57,7 +57,7 @@ class _Segment extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? Tone.ink : Colors.transparent,
+          color: selected ? Tone.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(Tone.radiusPill),
         ),
         child: Text(
@@ -65,7 +65,7 @@ class _Segment extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : Tone.muted,
+            color: selected ? Tone.onAccent : Tone.muted,
           ),
         ),
       ),

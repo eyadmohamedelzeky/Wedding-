@@ -493,4 +493,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navBrowse => 'Browse halls';
+
+  @override
+  String get dashUnpublished => 'Not published';
 }

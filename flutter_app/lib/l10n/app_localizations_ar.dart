@@ -488,4 +488,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navBrowse => 'تصفح القاعات';
+
+  @override
+  String get dashUnpublished => 'غير منشورة';
 }

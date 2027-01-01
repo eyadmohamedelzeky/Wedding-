@@ -8,6 +8,7 @@ import '../widgets/progress_meter.dart';
 import '../widgets/async_view.dart';
 import '../widgets/hall_visual.dart';
 import '../widgets/stat_card.dart';
+import '../../core/design.dart';
 
 /// The business overview: the numbers, the plan and its limits, and a clear
 /// warning when the business is not approved yet or the plan has lapsed.
@@ -70,7 +71,7 @@ class TenantOverviewScreen extends StatelessWidget {
                                 label: l10n.navHalls,
                                 value: format.number(overview.halls),
                                 icon: Icons.meeting_room_outlined,
-                                tint: HallPalette.violet,
+                                tint: Tone.accent,
                               ),
                               StatCard(
                                 label: l10n.navBookings,
@@ -177,10 +178,9 @@ class TenantOverviewScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Tone.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+                      border: Border.all(color: Tone.line),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,11 +191,11 @@ class TenantOverviewScreen extends StatelessWidget {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: HallPalette.violet.withValues(alpha: 0.14),
+                                color: Tone.accent.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(Icons.workspace_premium_outlined,
-                                  size: 18, color: HallPalette.violet),
+                                  size: 18, color: Tone.accent),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -214,7 +214,7 @@ class TenantOverviewScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: HallPalette.violet.withValues(alpha: 0.12),
+                                color: Tone.accent.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -249,7 +249,7 @@ class TenantOverviewScreen extends StatelessWidget {
                                 ? 0
                                 : ((state.overview.data?.halls ?? 0) / entitlements.maxHalls)
                                     .clamp(0.0, 1.0),
-                            color: HallPalette.violet,
+                            color: Tone.accent,
                           ),
                       ],
                     ),
@@ -314,7 +314,7 @@ class _Notice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(HallPalette.gold.withValues(alpha: 0.10), Colors.white),
+        color: Tone.tint(Tone.accent, 0.12),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: HallPalette.gold.withValues(alpha: 0.35)),
       ),
@@ -359,16 +359,16 @@ class _StatusBreakdown extends StatelessWidget {
     final colors = <String, Color>{
       'pending': const Color(0xFFB45309),
       'confirmed': const Color(0xFF0F766E),
-      'completed': HallPalette.violet,
+      'completed': Tone.accent,
       'cancelled': const Color(0xFF9CA3AF),
     };
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Tone.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+        border: Border.all(color: Tone.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,7 +391,7 @@ class _StatusBreakdown extends StatelessWidget {
                     Expanded(
                       child: ProgressMeter(
                         value: (rows[status] ?? 0) / total,
-                        color: colors[status] ?? HallPalette.violet,
+                        color: colors[status] ?? Tone.accent,
                       ),
                     ),
                     const SizedBox(width: 10),

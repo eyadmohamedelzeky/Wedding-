@@ -93,9 +93,13 @@ class _IntroGateState extends State<_IntroGate> {
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: Tone.accent,
-    primary: Tone.ink,
+    brightness: Brightness.dark,
+    primary: Tone.accent,
+    onPrimary: Tone.onAccent,
     secondary: Tone.accent,
+    onSecondary: Tone.onAccent,
     surface: Tone.surface,
+    onSurface: Tone.ink,
     error: Tone.danger,
   );
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
@@ -146,8 +150,8 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Tone.ink,
-        foregroundColor: Colors.white,
+        backgroundColor: Tone.accent,
+        foregroundColor: Tone.onAccent,
         disabledBackgroundColor: Tone.line,
         disabledForegroundColor: Tone.faint,
         minimumSize: const Size(0, 52),
@@ -182,7 +186,7 @@ ThemeData buildTheme() {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 66,
-      indicatorColor: Tone.tint(Tone.accent, 0.10),
+      indicatorColor: Tone.tint(Tone.accent, 0.18),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
             fontSize: 11.5,
@@ -195,7 +199,9 @@ ThemeData buildTheme() {
           )),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: Tone.ink),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: Tone.accent),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(backgroundColor: Tone.surface),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: Tone.accent, selectionColor: Color(0x55D8A657)),
   );
 }
 

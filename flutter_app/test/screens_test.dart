@@ -59,17 +59,17 @@ void main() {
       expect(find.textContaining('halls available'), findsOneWidget);
     });
 
-    testWidgets('renders a card with its gradient header, price and action', (tester) async {
+    testWidgets('renders a card with its photo header, price and action', (tester) async {
       when(() => catalogue.search(any(), page: any(named: 'page'), pageSize: any(named: 'pageSize')))
           .thenAnswer((_) async => HallPage(items: [sampleHall()], total: 1, page: 1, pageSize: 12));
 
       await pumpApp(tester, screen());
       await tester.pumpAndSettle();
 
-      // The card is not a blank box: it carries the hall's mark, the price and
-      // the action that opens it.
+      // The card is not a blank box: it carries the venue photograph, the price
+      // and the action that opens it.
       expect(find.byType(HallBanner), findsOneWidget);
-      expect(find.text('GB'), findsOneWidget);
+      expect(find.byType(Image), findsWidgets);
       expect(find.text('45,000 EGP'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'View hall'), findsOneWidget);
       expect(find.text('Air conditioned'), findsOneWidget);

@@ -10,6 +10,7 @@ import '../blocs/catalogue_cubit.dart';
 import '../widgets/async_view.dart';
 import '../widgets/hall_visual.dart';
 import 'hall_detail_screen.dart';
+import '../../core/design.dart';
 
 /// The public catalogue: every approved hall from every business, with the
 /// filters the API supports (city, minimum capacity, a free date, search).
@@ -152,7 +153,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                             crossAxisCount: columns,
                             mainAxisSpacing: 16,
                             crossAxisSpacing: 16,
-                            mainAxisExtent: 340,
+                            mainAxisExtent: 356,
                           ),
                           itemCount: data.items.length,
                           itemBuilder: (context, index) {
@@ -199,14 +200,13 @@ class _FilterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Tone.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+        border: Border.all(color: Tone.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -305,7 +305,7 @@ class _HallCard extends StatelessWidget {
     final offer = hall.offers.isEmpty ? null : hall.offers.first;
 
     return Material(
-      color: Colors.white,
+      color: Tone.surface,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -377,11 +377,11 @@ class _HallCard extends StatelessWidget {
                           runSpacing: 6,
                           children: hall
                               .displayAmenities(arabic)
-                              .take(3)
+                              .take(2)
                               .map((amenity) => Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: HallPalette.page,
+                                      color: Tone.surfaceSunken,
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(amenity, style: theme.textTheme.labelSmall),
@@ -401,12 +401,15 @@ class _HallCard extends StatelessWidget {
                                   style: theme.textTheme.labelSmall
                                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                 ),
-                                Text(
-                                  format.money(hall.basePriceCents),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    format.money(hall.basePriceCents),
+                                    maxLines: 1,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
                                 ),
                               ],
                             ),

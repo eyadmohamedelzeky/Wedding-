@@ -199,5 +199,6 @@
   "errorGeneric": "حدث خطأ ما.",
   "errorRetry": "حاول مرة أخرى",
   "currencyLabel": "ج.م",
-  "navBrowse": "تصفح القاعات"
+  "navBrowse": "تصفح القاعات",
+  "dashUnpublished": "غير منشورة"
 }
